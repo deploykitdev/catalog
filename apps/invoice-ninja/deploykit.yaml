@@ -1,0 +1,103 @@
+manifest: 1
+
+name: Invoice Ninja
+tagline: Send quotes and invoices, and get paid online.
+category: business
+version: 5.14.1 # renovate: image=invoiceninja/invoiceninja-debian
+license: Elastic-2.0
+links:
+  website: https://invoiceninja.com
+  docs: https://invoiceninja.github.io
+  source: https://github.com/invoiceninja/invoiceninja
+
+recommended_memory: 2GB
+
+domains:
+  web:
+    service: web
+    port: 80
+
+needs:
+  db:
+    mysql: 8.4
+    about: Clients, invoices, payments and settings
+
+variables:
+  URL:
+    from: domains.web.url
+  IN_USER_EMAIL:
+    ask:
+      label: Your email address
+      hint: You log in with it. You can change it later inside Invoice Ninja.
+      type: email
+      once: true
+  IN_PASSWORD:
+    generate: password
+  APP_KEY:
+    generate: base64
+    bytes: 32
+  UPDATE_SECRET:
+    generate: password
+  REDIS_PASSWORD:
+    generate: password
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  MAIL_MAILER:
+    ask:
+      label: Send email
+      hint: To turn it on, fill in the rest too.
+      group: Email
+      options:
+        log: "Off"
+        smtp: "On"
+      default: log
+  MAIL_FROM_NAME:
+    ask: { label: Sender's name, hint: Your clients see it., group: Email, default: Invoice Ninja }
+  MAIL_FROM_ADDRESS:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  MAIL_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  MAIL_PORT:
+    ask: { label: SMTP port, hint: Invoice Ninja uses 587 if this is empty., type: number, group: Email, optional: true }
+  MAIL_SCHEME:
+    ask:
+      label: SMTP encryption
+      hint: Invoice Ninja uses STARTTLS if this is empty.
+      group: Email
+      optional: true
+      options:
+        smtp: STARTTLS, usually port 587
+        smtps: TLS, usually port 465
+  MAIL_USERNAME:
+    ask: { label: SMTP user, group: Email, optional: true }
+  MAIL_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  web:
+    about: Serves the pages and passes the rest to the app
+  app:
+    about: The app, its PDFs, and the work that runs in the background or on a schedule
+  redis:
+    kind: redis
+    about: Jobs that wait their turn, and who is logged in
+
+volumes:
+  public:
+    backup: false
+
+next:
+  - title: Log in
+    text: Use your email address and this password, then change it in your settings.
+    open: web
+    show: [IN_PASSWORD]
+  - title: Fill in your company
+    text: Your name, address, logo and currency are under Settings, and end up on every invoice.
