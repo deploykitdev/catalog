@@ -1,0 +1,22 @@
+services:
+  fider:
+    image: getfider/fider:v0.42.0
+    # The image's own command, plus "exec", so that Fider hears when it is told to stop.
+    command: ["/bin/sh", "-c", "./fider migrate && exec ./fider"]
+    environment:
+      BASE_URL: ${URL}
+      JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=disable
+      EMAIL_NOREPLY: ${EMAIL_NOREPLY}
+      EMAIL_SMTP_HOST: ${EMAIL_SMTP_HOST}
+      EMAIL_SMTP_PORT: ${EMAIL_SMTP_PORT}
+      EMAIL_SMTP_ENABLE_IMPLICIT_TLS: ${EMAIL_SMTP_ENABLE_IMPLICIT_TLS}
+      EMAIL_SMTP_USERNAME:
+      EMAIL_SMTP_PASSWORD:
+      OAUTH_GITHUB_CLIENTID:
+      OAUTH_GITHUB_SECRET:
+      OAUTH_GOOGLE_CLIENTID:
+      OAUTH_GOOGLE_SECRET:
+    healthcheck:
+      test: ["CMD", "./fider", "ping"]
+      start_period: 1m
