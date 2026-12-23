@@ -25,6 +25,7 @@ Each app is a small folder that says what it is, how it runs, and what deploykit
 | | App | What it's for | Memory | Database |
 | :-: | :-- | :-- | --: | :-- |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/actualbudget/logo.dark.svg"><img src="apps/actualbudget/logo.svg" width="28" height="28" alt=""></picture> | [**Actual Budget**](apps/actualbudget) | Plan your household's money by category, and see what is left to spend | 512 MB | None to set up |
+| <img src="apps/audiobookshelf/logo.svg" width="28" height="28" alt=""> | [**Audiobookshelf**](apps/audiobookshelf) | Listen to your own audiobooks and podcasts, and keep your place on every device | 512 MB | None to set up |
 | <img src="apps/bento-pdf/logo.svg" width="28" height="28" alt=""> | [**BentoPDF**](apps/bento-pdf) | Merge, edit, sign and convert PDFs in your browser | 128 MB | None to set up |
 | <img src="apps/changedetection/logo.svg" width="28" height="28" alt=""> | [**changedetection.io**](apps/changedetection) | Get told when a web page changes | 1 GB | None to set up |
 | <img src="apps/chatwoot/logo.svg" width="28" height="28" alt=""> | [**Chatwoot**](apps/chatwoot) | Customer support inbox for live chat, email and social media | 4 GB | Postgres, Redis |
