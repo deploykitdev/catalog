@@ -1,0 +1,51 @@
+manifest: 1
+
+name: Docmost
+tagline: A shared wiki your team edits together in real time.
+category: productivity
+version: 0.98.2 # renovate: image=docmost/docmost
+license: AGPL-3.0
+links:
+  website: https://docmost.com
+  docs: https://docmost.com/docs
+  source: https://github.com/docmost/docmost
+
+recommended_memory: 2GB
+
+domains:
+  web: { service: docmost, port: 3000 }
+
+needs:
+  db: { postgres: 18, about: "Pages, comments and accounts" }
+
+variables:
+  URL: { from: domains.web.url }
+  APP_SECRET: { generate: hex, bytes: 32 }
+  DATABASE_URL: { from: needs.db.url }
+  REDIS_PASSWORD: { generate: password }
+
+  MAIL_DRIVER:
+    ask: { label: Send with, hint: Without this Docmost sends no email., group: Email, optional: true, options: { smtp: SMTP } }
+  MAIL_FROM_ADDRESS:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  SMTP_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  SMTP_PORT:
+    ask: { label: SMTP port, hint: Docmost uses 587 if this is empty., type: number, group: Email, optional: true }
+  SMTP_SECURE:
+    ask: { label: Encryption, hint: Docmost uses STARTTLS if this is empty., group: Email, optional: true, options: { "false": "STARTTLS, usually port 587", "true": "TLS, usually port 465" } }
+  SMTP_USERNAME:
+    ask: { label: SMTP user, group: Email, optional: true }
+  SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  docmost: { about: "The wiki, its editor and its background jobs" }
+  redis: { kind: redis, about: "Jobs waiting to run, and live updates between editors" }
+
+volumes:
+  redis: { backup: false }
+
+next:
+  - { title: Create the workspace, text: Whoever opens it first names the workspace and becomes its owner., open: web }
+  - { title: Invite your team, text: "Add people under Settings, Members. Without email set up, copy each person's invite link from the Pending tab and send it yourself." }
