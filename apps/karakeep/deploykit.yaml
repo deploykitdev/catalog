@@ -1,0 +1,61 @@
+manifest: 1
+
+name: Karakeep
+tagline: Save links, notes and images, and find them again by what's in them.
+category: productivity
+version: 0.36.0 # renovate: image=ghcr.io/karakeep-app/karakeep
+license: AGPL-3.0
+links:
+  website: https://karakeep.com
+  docs: https://docs.karakeep.com
+  source: https://github.com/karakeep-app/karakeep
+
+recommended_memory: 2GB
+
+domains:
+  web: { service: karakeep, port: 3000 }
+
+variables:
+  URL: { from: domains.web.url }
+  SECRET: { generate: base64, bytes: 36 }
+  MEILI_MASTER_KEY: { generate: password }
+  OWNER_PASSWORD: { generate: password }
+  OWNER_EMAIL:
+    ask: { label: Your email address, hint: You log in with it. No email is sent to it unless you set up email below., type: email, once: true }
+  OPENAI_API_KEY:
+    ask: { label: OpenAI API key, hint: Leave it empty and nothing is sent to an AI service., type: password, group: AI, optional: true }
+  OPENAI_BASE_URL:
+    ask: { label: Address of another AI service, hint: One that works like OpenAI's. Name its models below., group: AI, optional: true }
+  INFERENCE_TEXT_MODEL:
+    ask: { label: Model for text, hint: Karakeep uses gpt-6-luna if this is empty., group: AI, optional: true }
+  INFERENCE_IMAGE_MODEL:
+    ask: { label: Model for images, hint: Karakeep uses gpt-4o-mini if this is empty., group: AI, optional: true }
+  SMTP_FROM:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  SMTP_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  SMTP_PORT:
+    ask: { label: SMTP port, hint: Karakeep uses 587 if this is empty., type: number, group: Email, optional: true }
+  SMTP_SECURE:
+    ask:
+      label: SMTP encryption
+      hint: Karakeep uses STARTTLS if this is empty.
+      group: Email
+      optional: true
+      options:
+        "false": STARTTLS, usually port 587
+        "true": TLS, usually port 465
+  SMTP_USER:
+    ask: { label: SMTP user, group: Email, optional: true }
+  SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  karakeep: { about: "The website, the API and the jobs that read what you save" }
+  owner: { about: Makes your account on the first start }
+  chrome: { about: Opens the pages you save }
+  meilisearch: { about: The search index }
+
+next:
+  - { title: Log in, text: Use the email address you gave and this password. You can change it in the settings., open: web, show: [OWNER_PASSWORD] }
+  - { title: Save from anywhere, text: "Install Karakeep's browser extension or phone app, and give it this address." }

@@ -1,0 +1,53 @@
+manifest: 1
+
+name: Dawarich
+tagline: A private map and history of everywhere you've been.
+category: home
+version: 1.26.1 # renovate: image=freikin/dawarich
+license: AGPL-3.0
+links:
+  website: https://dawarich.app
+  docs: https://dawarich.app/docs
+  source: https://github.com/Freika/dawarich
+
+recommended_memory: 4GB
+
+domains:
+  web: { service: web, port: 3000 }
+
+variables:
+  HOST: { from: domains.web.host }
+  SCHEME: { from: domains.web.scheme }
+  SECRET_KEY_BASE: { generate: hex, bytes: 64 }
+  ENCRYPTION_PRIMARY_KEY: { generate: password }
+  ENCRYPTION_DETERMINISTIC_KEY: { generate: password }
+  ENCRYPTION_KEY_DERIVATION_SALT: { generate: password }
+  DB_PASSWORD: { generate: password }
+  REDIS_PASSWORD: { generate: password }
+  ADMIN_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask: { label: Your email address, hint: You sign in with it. Dawarich sends nothing to it unless you set up email., type: email, once: true }
+  TIME_ZONE:
+    ask: { label: Time zone, hint: "Such as Europe/Lisbon. It decides which day a place counts for, and everyone can choose their own in the settings.", default: Etc/UTC }
+  SMTP_SERVER:
+    ask: { label: SMTP server, group: Email, optional: true }
+  SMTP_PORT:
+    ask: { label: SMTP port, hint: Usually 587 or 465., type: number, group: Email, optional: true }
+  SMTP_USERNAME:
+    ask: { label: SMTP user, hint: Dawarich can't send email without a user and a password., group: Email, optional: true }
+  SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+  SMTP_FROM:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+
+services:
+  web: { about: "The map, the statistics, and the address your phone sends its location to" }
+  worker: { about: "Imports files, and works out tracks, visits and statistics" }
+  prepare: { about: "Makes your account, and updates the database on each deploy" }
+  postgres: { kind: postgres, about: "Accounts and every place you've been" }
+  redis: { kind: redis, about: Jobs that wait for the worker }
+
+next:
+  - { title: Sign in, text: Use the email address you gave and this password. You can change both in your account settings., open: web, show: [ADMIN_PASSWORD] }
+  - { title: Bring your history, text: "Under Imports, upload the Timeline file from your phone's Google Maps, or files in GPX and other formats." }
+  - { title: Connect your phone, text: "Install the Dawarich app, or OwnTracks or Overland. The API key it needs is in your account settings, and gives full access to your history." }

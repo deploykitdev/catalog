@@ -1,0 +1,66 @@
+manifest: 1
+
+name: Immich
+tagline: Back up, browse and share your photos and videos.
+category: media
+version: 4.0.1 # renovate: image=ghcr.io/immich-app/immich-server
+license: AGPL-3.0
+links:
+  website: https://immich.app
+  docs: https://docs.immich.app
+  source: https://github.com/immich-app/immich
+
+recommended_memory: 4GB
+
+domains:
+  web:
+    service: immich
+    port: 2283
+
+variables:
+  URL:
+    from: domains.web.url
+  DB_PASSWORD:
+    generate: password
+  VALKEY_PASSWORD:
+    generate: password
+  ADMIN_PASSWORD:
+    generate: password
+  ADMIN_EMAIL:
+    ask: { label: Your email address, hint: You log in with it., type: email, once: true }
+  MACHINE_LEARNING:
+    ask:
+      label: Recognize faces and things
+      hint: Find photos by who and what is in them. It needs a server with 6 GB of memory.
+      options:
+        "false": "Off"
+        "true": "On"
+      default: "false"
+
+services:
+  immich:
+    about: The website, the server your phone uploads to, and the work on each photo and video
+  first-account:
+    about: Makes your account on the first start
+  immich-machine-learning:
+    about: Recognizes faces and things, and sits idle if you leave that off
+  postgres:
+    kind: postgres
+    about: Accounts, albums and what is known about each photo
+  valkey:
+    kind: redis
+    about: Photos and videos waiting to be processed
+
+volumes:
+  cache:
+    backup: false
+  models:
+    backup: false
+
+next:
+  - title: Log in
+    text: Use the email address you gave and this password. You can change both in your account settings.
+    open: web
+    show: [ADMIN_PASSWORD]
+  - title: Connect your phone
+    text: Install the Immich app, enter this site's address, and turn on backup for the albums you want to keep.
