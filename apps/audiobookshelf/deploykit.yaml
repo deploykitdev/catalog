@@ -1,0 +1,39 @@
+manifest: 1
+
+name: Audiobookshelf
+tagline: Listen to your own audiobooks and podcasts, and keep your place on every device.
+category: media
+# 3.0.1 isn't used yet: its upload page holds the whole upload in the server's memory, and drops the cover.
+version: 2.39.0 # renovate: image=ghcr.io/advplyr/audiobookshelf
+license: GPL-3.0
+links:
+  website: https://www.audiobookshelf.org
+  docs: https://www.audiobookshelf.org/docs
+  source: https://github.com/advplyr/audiobookshelf
+
+recommended_memory: 512MB
+
+domains:
+  web:
+    service: audiobookshelf
+    port: 80
+
+variables:
+  ROOT_PASSWORD:
+    generate: password
+
+services:
+  audiobookshelf:
+    about: The website, and the server that keeps your files and your place in them
+
+next:
+  - title: Log in
+    text: The user name is root. You can choose another password by clicking that name at the top.
+    open: web
+    show: [ROOT_PASSWORD]
+  - title: Upload a book
+    text: Click the upload arrow at the top, then "Choose a folder" for a book of several files.
+    open: web
+  - title: Follow podcasts
+    text: Switch to the library Podcasts at the top and click "Add". Then search for a podcast, or paste the address of its feed.
+    open: web
