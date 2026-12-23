@@ -1,0 +1,65 @@
+services:
+  paperless:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
+    environment:
+      PAPERLESS_URL: ${URL}
+      PAPERLESS_SECRET_KEY: ${SECRET_KEY}
+      PAPERLESS_ADMIN_USER: admin
+      PAPERLESS_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      PAPERLESS_ACCOUNT_ALLOW_SIGNUPS: "false"
+      # Login attempts are limited per address, so read the visitor's from the proxy.
+      PAPERLESS_ALLAUTH_TRUSTED_PROXY_COUNT: "1"
+      PAPERLESS_PROXY_SSL_HEADER: '["HTTP_X_FORWARDED_PROTO", "https"]'
+      PAPERLESS_DBENGINE: postgresql
+      PAPERLESS_DBHOST: ${DB_HOST}
+      PAPERLESS_DBPORT: ${DB_PORT}
+      PAPERLESS_DBNAME: ${DB_NAME}
+      PAPERLESS_DBUSER: ${DB_USER}
+      PAPERLESS_DBPASS: ${DB_PASSWORD}
+      PAPERLESS_REDIS: redis://:${VALKEY_PASSWORD}@valkey:6379
+      PAPERLESS_OCR_LANGUAGE: ${OCR_LANGUAGE}
+      # Installed when the container starts, if the image doesn't have them.
+      PAPERLESS_OCR_LANGUAGES: ${OCR_LANGUAGE} ${MORE_OCR_LANGUAGES}
+      PAPERLESS_DATE_ORDER: ${PAPERLESS_DATE_ORDER}
+      # Without this it reads as many pages at once as the server has cores.
+      PAPERLESS_THREADS_PER_WORKER: "2"
+      # Nobody can reach the folder it would watch.
+      PAPERLESS_CONSUMER_DISABLE: "true"
+      PAPERLESS_ENABLE_UPDATE_CHECK: "false"
+      PAPERLESS_EMAIL_HOST:
+      PAPERLESS_EMAIL_PORT: ${PAPERLESS_EMAIL_PORT}
+      PAPERLESS_EMAIL_USE_TLS: ${PAPERLESS_EMAIL_USE_TLS}
+      PAPERLESS_EMAIL_USE_SSL: ${PAPERLESS_EMAIL_USE_SSL}
+      PAPERLESS_EMAIL_HOST_USER:
+      PAPERLESS_EMAIL_HOST_PASSWORD:
+      PAPERLESS_EMAIL_FROM:
+    volumes:
+      - data:/usr/src/paperless/data
+      - media:/usr/src/paperless/media
+      # Uploads wait here until it is their turn.
+      - uploads:/tmp/paperless
+    depends_on:
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/accounts/login/"]
+      timeout: 10s
+      start_period: 5m
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine
+    command: ["sh", "-c", "exec docker-entrypoint.sh valkey-server --appendonly yes --requirepass \"$$VALKEY_PASSWORD\""]
+    environment:
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD}
+      REDISCLI_AUTH: ${VALKEY_PASSWORD}
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      start_period: 30s
+
+volumes:
+  data:
+  media:
+  uploads:
+  valkey-data:
