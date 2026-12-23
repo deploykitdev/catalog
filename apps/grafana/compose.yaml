@@ -1,0 +1,31 @@
+services:
+  grafana:
+    image: grafana/grafana:13.4.1
+    environment:
+      GF_SERVER_ROOT_URL: ${URL}
+      GF_SECURITY_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      GF_SECURITY_SECRET_KEY: ${SECRET_KEY}
+      # The secrets manager has a key of its own, with the same public default.
+      GF_SECRETS_MANAGER_ENCRYPTION_SECRET_KEY_V1_SECRET_KEY: ${SECRET_KEY}
+      GF_DATABASE_TYPE: postgres
+      GF_DATABASE_HOST: ${DB_HOST}:${DB_PORT}
+      GF_DATABASE_NAME: ${DB_NAME}
+      GF_DATABASE_USER: ${DB_USER}
+      GF_DATABASE_PASSWORD: ${DB_PASSWORD}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      # Grafana's own metrics are at /metrics, which anyone could open.
+      GF_METRICS_ENABLED: "false"
+      GF_SMTP_ENABLED:
+      GF_SMTP_FROM_ADDRESS:
+      GF_SMTP_HOST:
+      GF_SMTP_USER:
+      GF_SMTP_PASSWORD:
+    volumes:
+      - data:/var/lib/grafana
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/health"]
+      start_period: 5m
+
+volumes:
+  data:
