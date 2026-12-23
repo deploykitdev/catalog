@@ -102,4 +102,4 @@ next:
   - title: Name your organization
     text: It is called Zulip until you change it in the organization settings. Your own name is in your profile.
   - title: Invite your team
-    text: Set up email in the app's settings first. Everyone who joins has to confirm their address with an email.
+    text: If you left the email questions empty, fill them in in deploykit and deploy first. Everyone who joins has to confirm their address with an email.
