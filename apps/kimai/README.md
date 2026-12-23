@@ -10,7 +10,7 @@ Kimai records who worked on what and for how long, for one person or a whole tea
 ## Good to know
 
 - Nobody can register. An admin's account named `admin` is made for you with a generated password, and you create the others under Users. Kimai can only open registration through a config file, which this app doesn't include.
-- Keep the account named `admin`, or your email address on another one. If Kimai finds neither, the next deploy makes `admin` again, with its first password.
+- Keep either an account named `admin` or one with your email address. If both are gone, the next deploy makes `admin` again, with its first password.
 - Kimai works without email, but then people can't reset a forgotten password themselves. You can set a new one for them.
 - Everyone chooses their time zone the first time they log in. It is UTC until then.
 - To change the logo on the login page, enter the address of an image that is already online, since you can't upload one. A Word template can hold your logo itself.
