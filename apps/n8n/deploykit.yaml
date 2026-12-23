@@ -1,0 +1,38 @@
+manifest: 1
+
+name: n8n
+tagline: Workflow automation you can code or click.
+category: automation
+version: 3.7.4 # renovate: image=n8nio/n8n
+license: LicenseRef-Sustainable-Use
+links:
+  website: https://n8n.io
+  docs: https://docs.n8n.io
+  source: https://github.com/n8n-io/n8n
+
+recommended_memory: 2GB
+
+domains:
+  web: { service: n8n, port: 5678 }
+
+needs:
+  db: { postgres: 16, about: "Workflows, runs and credentials" }
+
+variables:
+  URL: { from: domains.web.url }
+  HOST: { from: domains.web.host }
+  SCHEME: { from: domains.web.scheme }
+  ENCRYPTION_KEY: { generate: password }
+  RUNNER_TOKEN: { generate: password }
+  DB_HOST: { from: needs.db.host }
+  DB_PORT: { from: needs.db.port }
+  DB_NAME: { from: needs.db.name }
+  DB_USER: { from: needs.db.user }
+  DB_PASSWORD: { from: needs.db.password }
+
+services:
+  n8n: { about: "The editor, webhooks and schedules" }
+  runners: { about: Runs the code in your workflows }
+
+next:
+  - { title: Create the owner's account, text: Whoever opens it first makes it., open: web }

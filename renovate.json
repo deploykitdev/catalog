@@ -1,0 +1,26 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "minimumReleaseAge": "3 days",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^apps/[^/]+/deploykit\\.yaml$/"],
+      "matchStrings": ["\\nversion: (?<currentValue>\\S+) # renovate: image=(?<depName>\\S+)"],
+      "datasourceTemplate": "docker",
+      "extractVersionTemplate": "^v?(?<version>.+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "One pull request per app, so its image and its version change together",
+      "matchFileNames": ["apps/**"],
+      "groupName": "{{packageFileDir}}"
+    },
+    {
+      "description": "A bundled database is upgraded by hand, since its data has to move with it",
+      "matchPackageNames": ["clickhouse/clickhouse-server"],
+      "enabled": false
+    }
+  ]
+}
