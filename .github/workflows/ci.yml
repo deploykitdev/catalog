@@ -67,6 +67,10 @@ jobs:
           sudo install "$RUNNER_TEMP/deployctl-linux-amd64" /usr/local/bin/deployctl
         env:
           GH_TOKEN: ${{ github.token }}
-      - run: deployctl catalog run "$APP" --test
+      # An app may ask for the owner's email address, which has no sensible default.
+      - name: Start the app
+        run: |
+          mapfile -t answers < <(yq '.variables[] | select(.ask.type == "email" and .ask.optional != true and .ask.default == null) | "--set=" + key + "=admin@example.com"' "apps/$APP/deploykit.yaml")
+          deployctl catalog run "$APP" --test "${answers[@]}"
         env:
           APP: ${{ matrix.app }}
