@@ -24,12 +24,14 @@ Each app is a small folder that says what it is, how it runs, and what deploykit
 
 | | App | What it's for | Memory | Database |
 | :-: | :-- | :-- | --: | :-- |
+| <img src="apps/bento-pdf/logo.svg" width="28" height="28" alt=""> | [**BentoPDF**](apps/bento-pdf) | Merge, edit, sign and convert PDFs in your browser | 128 MB | None to set up |
 | <img src="apps/chatwoot/logo.svg" width="28" height="28" alt=""> | [**Chatwoot**](apps/chatwoot) | Customer support inbox for live chat, email and social media | 4 GB | Postgres, Redis |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/docmost/logo.dark.svg"><img src="apps/docmost/logo.svg" width="28" height="28" alt=""></picture> | [**Docmost**](apps/docmost) | A shared wiki your team edits together in real time | 2 GB | Postgres, Redis |
 | <img src="apps/docuseal/logo.svg" width="28" height="28" alt=""> | [**DocuSeal**](apps/docuseal) | Turn PDFs into forms that people fill in and sign online | 1 GB | Postgres |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/ghost/logo.dark.svg"><img src="apps/ghost/logo.svg" width="28" height="28" alt=""></picture> | [**Ghost**](apps/ghost) | Publishing and newsletters for independent writers | 1 GB | MySQL |
 | <img src="apps/gitea/logo.svg" width="28" height="28" alt=""> | [**Gitea**](apps/gitea) | Lightweight Git hosting with code review and CI | 512 MB | Postgres |
 | <img src="apps/glitchtip/logo.svg" width="28" height="28" alt=""> | [**GlitchTip**](apps/glitchtip) | Error tracking that works with Sentry's SDKs | 1 GB | Postgres |
+| <img src="apps/grafana/logo.svg" width="28" height="28" alt=""> | [**Grafana**](apps/grafana) | Dashboards and alerts for the metrics and logs you already collect | 2 GB | Postgres |
 | <img src="apps/metabase/logo.svg" width="28" height="28" alt=""> | [**Metabase**](apps/metabase) | Charts and dashboards from the databases you already have | 3 GB | Postgres |
 | <img src="apps/n8n/logo.svg" width="28" height="28" alt=""> | [**n8n**](apps/n8n) | Workflow automation you can code or click | 2 GB | Postgres |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/open-webui/logo.dark.svg"><img src="apps/open-webui/logo.svg" width="28" height="28" alt=""></picture> | [**Open WebUI**](apps/open-webui) | A private chat interface for the AI models you connect | 2 GB | None to set up |
