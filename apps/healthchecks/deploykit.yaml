@@ -1,0 +1,87 @@
+manifest: 1
+
+name: Healthchecks
+tagline: Get told when a scheduled job doesn't run.
+category: monitoring
+version: 5.1 # renovate: image=healthchecks/healthchecks
+license: BSD-3-Clause
+links:
+  website: https://healthchecks.io
+  docs: https://healthchecks.io/docs/
+  source: https://github.com/healthchecks/healthchecks
+
+recommended_memory: 1GB
+
+domains:
+  web: { service: healthchecks, port: 8000 }
+
+needs:
+  db: { postgres: 16, about: "Accounts, checks and their logs" }
+
+variables:
+  URL: { from: domains.web.url }
+  HOST: { from: domains.web.host }
+  DB_HOST: { from: needs.db.host }
+  DB_PORT: { from: needs.db.port }
+  DB_NAME: { from: needs.db.name }
+  DB_USER: { from: needs.db.user }
+  DB_PASSWORD: { from: needs.db.password }
+  SECRET_KEY: { generate: hex, bytes: 32 }
+  ADMIN_EMAIL:
+    ask: { label: Your email address, hint: You log in with it., type: email, once: true }
+  ADMIN_PASSWORD: { generate: password }
+  APPRISE_ENABLED:
+    ask:
+      label: Alerts through Apprise
+      hint: Adds Discord, Telegram, Pushover and many others. It can also reach private addresses.
+      group: Alerts
+      options:
+        "False": "Off"
+        "True": "On"
+      default: "False"
+  INTEGRATIONS_ALLOW_PRIVATE_IPS:
+    ask:
+      label: Where alerts can go
+      hint: Allow private addresses to alert something on your own network, such as Gotify at home. Only do it if you trust everyone you invite.
+      group: Alerts
+      options:
+        "False": Public addresses only
+        "True": Private addresses too
+      default: "False"
+  DEFAULT_FROM_EMAIL:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  EMAIL_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  EMAIL_PORT:
+    ask: { label: SMTP port, hint: Healthchecks uses 587 if this is empty., type: number, group: Email, optional: true }
+  EMAIL_USE_TLS:
+    ask:
+      label: STARTTLS
+      hint: On if this is empty, for port 587. Turn it off for port 465.
+      group: Email
+      optional: true
+      options:
+        "True": "On"
+        "False": "Off"
+  EMAIL_USE_SSL:
+    ask:
+      label: TLS
+      hint: Off if this is empty. Turn it on for port 465.
+      group: Email
+      optional: true
+      options:
+        "True": "On"
+        "False": "Off"
+  EMAIL_HOST_USER:
+    ask: { label: SMTP user, group: Email, optional: true }
+  EMAIL_HOST_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  healthchecks: { about: "The website, the address your jobs ping, and the sender of alerts" }
+  setup: { about: Prepares the database and makes the first account }
+
+next:
+  - { title: Log in, text: Use the email address you gave and this password., open: web, show: [ADMIN_PASSWORD] }
+  - { title: Choose how you are alerted, text: "Add at least one way under Integrations and send a test. If you set up email, it is there already." }
+  - { title: Watch a job, text: "Add a check with the job's schedule, and have the job request the check's address each time it finishes." }
