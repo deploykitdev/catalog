@@ -66,6 +66,8 @@ No default passwords, no `latest` tags, and nothing mounted from the rest of you
 
 There are empty places on the shelf. Copy the folder of an app like yours, change what's different, and open a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) covers every field and what to test first.
 
+Working with a coding agent? It can follow the [app-definition skill](.claude/skills/app-definition/SKILL.md).
+
 ## License
 
 The files here are under the [MIT License](LICENSE). Each app has its own license, named in its `deploykit.yaml`. App names and logos are trademarks of their owners, and are here only to show which app is which.

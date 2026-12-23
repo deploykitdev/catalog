@@ -37,6 +37,7 @@ Start from the closest app in `apps/`. What the format doesn't tell you:
 - **Version.** End the line with the image Renovate should follow, so the version and the image move together: `version: 1.2.3 # renovate: image=example/app`. `version` leaves out a tag's leading `v`.
 - **Logo.** Use the project's own, as an SVG centred in a square `viewBox`. Simple Icons has many, with the brand's colour in its data; for the rest, look in the project's repositories and brand page. Render it on white and on near-black and look at both; add `logo.dark.svg` if it disappears on dark.
 - **Words.** `about`, `next` and `README.md` are read by someone deciding whether to install the app. Use plain sentences, and claim only what this definition really does.
+- **Catalog table.** Add the app's row to the table in the [catalog's README](../../../README.md#apps), in alphabetical order. Correct its memory if step 3 changes `recommended_memory`.
 
 Done when `deployctl catalog check <slug>` prints `ok`.
 
@@ -63,7 +64,8 @@ Say what you did for each of the six, with what you saw. Name what stayed untest
 2. Change the image tag and `version` together. Confirm the tag exists with `docker manifest inspect <image>`, since images can lag behind a release.
 3. Keep the names of volumes, needs, and generated variables: installed apps hold data and passwords under them.
 4. Prove it again, as in step 3 above.
-5. Prove the update when the notes mention a migration: run the old image on its volumes, then the new one, in a Compose project of your own.
+5. Update the app's row in the [catalog's README](../../../README.md#apps) if its tagline, memory or database changed.
+6. Prove the update when the notes mention a migration: run the old image on its volumes, then the new one, in a Compose project of your own.
 
 ## When it fails
 
