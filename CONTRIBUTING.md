@@ -84,4 +84,9 @@ An ordinary Compose file, with less allowed in it:
 - In the README, say what the app does, then what a person should know before installing it, such as whether it needs email. Don't copy the project's marketing.
 - Never rename or remove a volume, a need or a generated variable of a published app. Installed apps would start with no data or the wrong password.
 
-deploykit's checker, `deploykit catalog check`, isn't public yet, so we run it on your pull request for you.
+deploykit's command line tool, `deployctl`, has a command for each step. It isn't public yet, so for now we run both on your pull request for you.
+
+```
+deployctl catalog check my-app    # lists everything that doesn't fit the format
+deployctl catalog run my-app      # starts it with Docker, and deletes it when you stop
+```
