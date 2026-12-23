@@ -1,0 +1,37 @@
+services:
+  traccar:
+    image: traccar/traccar:6.18.1
+    environment:
+      CONFIG_USE_ENVIRONMENT_VARIABLES: "true"
+      WEB_URL: ${URL}
+      DATABASE_DRIVER: org.postgresql.Driver
+      DATABASE_URL: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+      DATABASE_USER: ${DB_USER}
+      DATABASE_PASSWORD: ${DB_PASSWORD}
+      LOGGER_CONSOLE: "true"
+      WEB_SHOW_STACK_TRACES: "false"
+      # Without this, files uploaded in the server's settings go to a folder outside the volume.
+      WEB_OVERRIDE: /opt/traccar/override
+      # Looks up street addresses at LocationIQ, which sees the coordinates.
+      GEOCODER_ENABLE: ${GEOCODER_ENABLE}
+      GEOCODER_KEY:
+      # Without this, Java takes up to a quarter of the server's memory, however small or large that is.
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS}
+      MAIL_SMTP_FROM:
+      MAIL_SMTP_HOST:
+      MAIL_SMTP_PORT:
+      MAIL_SMTP_SSL_ENABLE:
+      MAIL_SMTP_STARTTLS_ENABLE: "true"
+      MAIL_SMTP_USERNAME:
+      MAIL_SMTP_PASSWORD:
+    volumes:
+      - ./files/traccar.xml:/opt/traccar/conf/traccar.xml:ro
+      - media:/opt/traccar/media
+      - override:/opt/traccar/override
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8082/api/health"]
+      start_period: 5m
+
+volumes:
+  media:
+  override:
