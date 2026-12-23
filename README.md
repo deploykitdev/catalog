@@ -41,6 +41,7 @@ Each app is a small folder that says what it is, how it runs, and what deploykit
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/healthchecks/logo.dark.svg"><img src="apps/healthchecks/logo.svg" width="28" height="28" alt=""></picture> | [**Healthchecks**](apps/healthchecks) | Get told when a scheduled job doesn't run | 1 GB | Postgres |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/hi-events/logo.dark.svg"><img src="apps/hi-events/logo.svg" width="28" height="28" alt=""></picture> | [**Hi.Events**](apps/hi-events) | Sell or give out tickets for your events, and check people in at the door | 1 GB | Postgres, Redis |
 | <img src="apps/homarr/logo.svg" width="28" height="28" alt=""> | [**Homarr**](apps/homarr) | A start page with links to your apps, their status and live widgets | 1 GB | None to set up |
+| <img src="apps/hoppscotch/logo.svg" width="28" height="28" alt=""> | [**Hoppscotch**](apps/hoppscotch) | Build, send and share API requests with your team | 2 GB | Postgres |
 | <img src="apps/immich/logo.svg" width="28" height="28" alt=""> | [**Immich**](apps/immich) | Back up, browse and share your photos and videos | 4 GB | Postgres, Redis |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/invoice-ninja/logo.dark.svg"><img src="apps/invoice-ninja/logo.svg" width="28" height="28" alt=""></picture> | [**Invoice Ninja**](apps/invoice-ninja) | Send quotes and invoices, and get paid online | 2 GB | MySQL, Redis |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/jitsi/logo.dark.svg"><img src="apps/jitsi/logo.svg" width="28" height="28" alt=""></picture> | [**Jitsi Meet**](apps/jitsi) | Video meetings in the browser, which guests join with a link | 4 GB | None to set up |
@@ -68,6 +69,7 @@ Each app is a small folder that says what it is, how it runs, and what deploykit
 | <img src="apps/uptime-kuma/logo.svg" width="28" height="28" alt=""> | [**Uptime Kuma**](apps/uptime-kuma) | Monitor sites and services, with a public status page | 256 MB | None to set up |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/vaultwarden/logo.dark.svg"><img src="apps/vaultwarden/logo.svg" width="28" height="28" alt=""></picture> | [**Vaultwarden**](apps/vaultwarden) | Password manager server for the Bitwarden apps | 256 MB | None to set up |
 | <img src="apps/vikunja/logo.svg" width="28" height="28" alt=""> | [**Vikunja**](apps/vikunja) | To-do lists and project planning for you or your team | 512 MB | Postgres |
+| <img src="apps/zulip/logo.svg" width="28" height="28" alt=""> | [**Zulip**](apps/zulip) | Team chat that keeps every conversation in its own topic | 4 GB | Postgres, Redis |
 
 Memory is what we recommend for the whole app, with its databases.
 

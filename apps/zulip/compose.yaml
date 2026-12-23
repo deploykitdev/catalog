@@ -1,0 +1,117 @@
+x-environment: &environment
+  # Zulip refuses a host without a dot, and localhost is what deployctl gives it.
+  ZULIP_CUSTOM_SETTINGS: |
+    EXTERNAL_HOST = "${DOMAIN}" if "." in "${DOMAIN}" else "${DOMAIN}.localdomain"
+    EMAIL_USE_TLS = "${SMTP_ENCRYPTION}" == "starttls"
+    EMAIL_USE_SSL = "${SMTP_ENCRYPTION}" == "tls"
+    ZULIP_SERVICE_PUSH_NOTIFICATIONS = "${PHONE_NOTIFICATIONS}" == "on"
+    ZULIP_SERVICE_SUBMIT_USAGE_STATISTICS = False
+  SETTING_ZULIP_ADMINISTRATOR: ${ADMIN_EMAIL}
+  SETTING_REMOTE_POSTGRES_HOST: ${DB_HOST}
+  SETTING_REMOTE_POSTGRES_PORT: ${DB_PORT}
+  CONFIG_postgresql__database_name: ${DB_NAME}
+  CONFIG_postgresql__database_user: ${DB_USER}
+  SECRETS_postgres_password: ${DB_PASSWORD}
+  SETTING_RABBITMQ_HOST: rabbitmq
+  SECRETS_rabbitmq_password: ${RABBITMQ_PASSWORD}
+  SETTING_REDIS_HOST: redis
+  SECRETS_redis_password: ${REDIS_PASSWORD}
+  SETTING_MEMCACHED_LOCATION: memcached:11211
+  SECRETS_memcached_password: ${MEMCACHED_PASSWORD}
+  SECRETS_secret_key: ${SECRET_KEY}
+  # HTTPS ends at the proxy, which reaches Zulip from a private address.
+  LOADBALANCER_IPS: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7
+  # Zulip sizes itself after the whole server's memory unless these are set.
+  CONFIG_application_server__queue_workers_multiprocess: "false"
+  CONFIG_application_server__uwsgi_processes: "4"
+  # These daily dumps are never deleted, and the image's pg_dump is too old for this Postgres.
+  AUTO_BACKUP_ENABLED: "false"
+  SETTING_ADD_TOKENS_TO_NOREPLY_ADDRESS: "False"
+  SETTING_NOREPLY_EMAIL_ADDRESS:
+  SETTING_EMAIL_HOST:
+  SETTING_EMAIL_PORT:
+  SETTING_EMAIL_HOST_USER:
+  SECRETS_email_password:
+
+services:
+  zulip:
+    image: ghcr.io/zulip/zulip-server:13.5-0
+    environment: *environment
+    volumes:
+      - data:/data
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      memcached:
+        condition: service_healthy
+
+  setup:
+    image: ghcr.io/zulip/zulip-server:13.5-0
+    command: ["bash", "/setup.sh"]
+    environment:
+      <<: *environment
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      PHONE_NOTIFICATIONS: ${PHONE_NOTIFICATIONS}
+    volumes:
+      - data:/data
+      - ./files/setup.sh:/setup.sh:ro
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      memcached:
+        condition: service_healthy
+    restart: "no"
+
+  rabbitmq:
+    image: rabbitmq:4.2.9-alpine
+    environment:
+      # Its data is kept under this name, and a container's own changes with each deploy.
+      RABBITMQ_NODENAME: rabbit@localhost
+      RABBITMQ_DEFAULT_USER: zulip
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "5672"]
+      start_period: 1m
+
+  redis:
+    image: redis:8.12.2-alpine
+    command: ["sh", "-c", "exec docker-entrypoint.sh redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      start_period: 30s
+
+  memcached:
+    image: memcached:1.6.47-alpine
+    command:
+      - sh
+      - -euc
+      - |
+        echo "mech_list: plain" > "$$SASL_CONF_PATH"
+        echo "zulip@localhost:$$MEMCACHED_PASSWORD" > "$$MEMCACHED_SASL_PWDB"
+        exec memcached -S
+    environment:
+      MEMCACHED_PASSWORD: ${MEMCACHED_PASSWORD}
+      SASL_CONF_PATH: /home/memcache/memcached.conf
+      MEMCACHED_SASL_PWDB: /home/memcache/memcached-sasl-db
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "11211"]
+      start_period: 30s
+
+volumes:
+  data:
+  rabbitmq-data:
+  redis-data:
