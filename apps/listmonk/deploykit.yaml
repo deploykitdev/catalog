@@ -1,0 +1,55 @@
+manifest: 1
+
+name: listmonk
+tagline: Newsletters and email campaigns to your own mailing lists.
+category: business
+version: 6.2.0 # renovate: image=listmonk/listmonk
+license: AGPL-3.0
+links:
+  website: https://listmonk.app
+  docs: https://listmonk.app/docs
+  source: https://github.com/knadh/listmonk
+
+recommended_memory: 512MB
+
+domains:
+  web:
+    service: listmonk
+    port: 9000
+
+needs:
+  db:
+    postgres: 17
+    about: Subscribers, lists, campaigns and settings
+
+variables:
+  URL:
+    from: domains.web.url
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  ADMIN_PASSWORD:
+    generate: password
+
+services:
+  listmonk:
+    about: The admin pages, the sending, and the sign-up and unsubscribe pages
+  migrate:
+    about: Prepares the database
+  address:
+    about: Tells listmonk its address, for the links in emails
+
+next:
+  - title: Log in
+    text: The username is admin.
+    open: web
+    show: [ADMIN_PASSWORD]
+  - title: Connect a mail server
+    text: Under Settings, replace the example server on the SMTP tab and send a test, then set your sender address on the General tab.
