@@ -32,6 +32,14 @@ variables:
       hint: You log in with it. Zulip also shows it as the address to write to for help.
       type: email
       once: true
+  PHONE_NOTIFICATIONS:
+    ask:
+      label: Phone notifications
+      hint: They go through a service of Zulip's makers, which is free for up to 10 people. Its terms are at zulip.com/policies/terms.
+      options:
+        "off": "Off"
+        "on": On, and I agree to the terms
+      default: "off"
   ADMIN_PASSWORD:
     generate: password
   SECRET_KEY:

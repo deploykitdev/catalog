@@ -13,7 +13,8 @@ Zulip is a chat for teams. Every message in a channel belongs to a topic, so sev
 - **Set up email.** Everyone who joins confirms their address with a link sent by email. Without an SMTP server you can log in and write, but nobody else can join, and nobody can reset a password.
 - Zulip makes your account with a generated password when it is installed, and you own the organization. Nobody can join without an invitation.
 - Zulip asks for a server with 2 GB of memory and 2 GB of swap, and for 4 GB once 25 people use it every day.
-- **Phones get no notifications.** They go through a service of Zulip's makers, and signing up for it takes a command on the server, which deploykit doesn't run. The phone apps work otherwise. Computers and browsers show notifications as usual.
+- **Phone notifications are off unless you turn them on.** They go through a service of Zulip's makers, free for up to 10 people. Larger teams need a paid plan, or the free Community plan if they qualify. The makers can't read the messages, but they get your domain, your email address, your organization's name and how many people use it. If phones stay silent, the log of `setup` says why.
+- If you delete Zulip and install it again on the same domain, phone notifications stay off: the makers' service still expects the old install, and moving it takes a command on the server. A restored backup keeps them.
 - Most email comes from the sender you choose, but a few, such as the welcome, come from the owner's address. If your mail provider refuses that address, those don't arrive.
 - Files are kept on your server, up to 100 MB each.
 - Search finds English word forms with the rules built into Postgres, which know fewer of them than Zulip's own.

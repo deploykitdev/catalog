@@ -4,6 +4,8 @@ x-environment: &environment
     EXTERNAL_HOST = "${DOMAIN}" if "." in "${DOMAIN}" else "${DOMAIN}.localdomain"
     EMAIL_USE_TLS = "${SMTP_ENCRYPTION}" == "starttls"
     EMAIL_USE_SSL = "${SMTP_ENCRYPTION}" == "tls"
+    ZULIP_SERVICE_PUSH_NOTIFICATIONS = "${PHONE_NOTIFICATIONS}" == "on"
+    ZULIP_SERVICE_SUBMIT_USAGE_STATISTICS = False
   SETTING_ZULIP_ADMINISTRATOR: ${ADMIN_EMAIL}
   SETTING_REMOTE_POSTGRES_HOST: ${DB_HOST}
   SETTING_REMOTE_POSTGRES_PORT: ${DB_PORT}
@@ -54,6 +56,7 @@ services:
       <<: *environment
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      PHONE_NOTIFICATIONS: ${PHONE_NOTIFICATIONS}
     volumes:
       - data:/data
       - ./files/setup.sh:/setup.sh:ro
