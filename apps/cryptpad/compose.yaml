@@ -1,0 +1,52 @@
+services:
+  cryptpad:
+    image: cryptpad/cryptpad:version-2026.10.2
+    environment:
+      CPAD_MAIN_DOMAIN: ${URL}
+      CPAD_SANDBOX_DOMAIN: ${SANDBOX_URL}
+      CPAD_INSTALL_OFFICE:
+    volumes:
+      - documents:/cryptpad/datastore
+      - uploads:/cryptpad/blob
+      - accounts:/cryptpad/block
+      - data:/cryptpad/data
+      - customize:/cryptpad/customize
+      - office:/cryptpad/www/common/onlyoffice/dist
+      - office-versions:/cryptpad/onlyoffice-conf
+      - ./files/config.js:/cryptpad/config/config.js:ro
+      - ./files/infra.js:/cryptpad/config/infra.js:ro
+      - ./templates/application_config.js:/cryptpad/customize/application_config.js:ro
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/api/config"]
+      # The editors are downloaded before the first start.
+      start_period: 30m
+
+  # CryptPad runs as user 4001, and these new volumes belong to root. It would also make up
+  # its own setup token and only write it to the logs, so give it one before its first start.
+  prepare:
+    image: busybox:1.37.0
+    command:
+      - sh
+      - -ec
+      - |
+        mkdir -p /data/decrees
+        [ -e /data/decrees/decree.ndjson ] || cp /decree.ndjson /data/decrees/decree.ndjson
+        chown 4001:4001 /data /data/decrees /data/decrees/decree.ndjson /office /office-versions
+    volumes:
+      - data:/data
+      - office:/office
+      - office-versions:/office-versions
+      - ./templates/decree.ndjson:/decree.ndjson:ro
+    restart: "no"
+
+volumes:
+  documents:
+  uploads:
+  accounts:
+  data:
+  customize:
+  office:
+  office-versions:
