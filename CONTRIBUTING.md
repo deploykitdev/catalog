@@ -82,6 +82,7 @@ An ordinary Compose file, with less allowed in it:
 - Start the app from nothing and log in. Say in the pull request how you tested it.
 - Never put in a default password. Generate it, or let the first visitor choose it.
 - In the README, say what the app does, then what a person should know before installing it, such as whether it needs email. Don't copy the project's marketing.
+- Add a new app to the table in the [catalog's README](README.md#apps), in alphabetical order. If you change an app's tagline, memory or database, update its row too.
 - Never rename or remove a volume, a need or a generated variable of a published app. Installed apps would start with no data or the wrong password.
 
 With a coding agent, have it follow the [app-definition skill](.claude/skills/app-definition/SKILL.md), which goes from a project's docs to a tested entry.

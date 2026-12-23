@@ -1,10 +1,70 @@
-# deploykit catalog
+<div align="center">
 
-The apps you can install with deploykit on your own servers. Each app is a folder in `apps/`: what it is, how it runs, and what deploykit fills in for you.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
+  <img src=".github/assets/banner-light.svg" alt="The deploykit logo on a shelf of app logos, with empty places for more">
+</picture>
 
-The catalog is new, and deploykit can't install from it yet.
+<h1>deploykit</h1>
 
-To add an app or fix one, read [CONTRIBUTING.md](CONTRIBUTING.md).
+**Catalog of apps for you to install**
+
+[Apps](#apps) &nbsp;·&nbsp; [How an app is made](#how-an-app-is-made) &nbsp;·&nbsp; [Add an app](CONTRIBUTING.md)
+
+</div>
+
+<br>
+
+Each app is a small folder that says what it is, how it runs, and what deploykit fills in for you: the domain, the database, the passwords.
+
+> [!NOTE]
+> The catalog is new, and deploykit can't install from it yet.
+
+## Apps
+
+| | App | What it's for | Memory | Database |
+| :-: | :-- | :-- | --: | :-- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="apps/ghost/logo.dark.svg"><img src="apps/ghost/logo.svg" width="28" height="28" alt=""></picture> | [**Ghost**](apps/ghost) | Publishing and newsletters for independent writers | 1 GB | MySQL |
+| <img src="apps/gitea/logo.svg" width="28" height="28" alt=""> | [**Gitea**](apps/gitea) | Lightweight Git hosting with code review and CI | 512 MB | Postgres |
+| <img src="apps/n8n/logo.svg" width="28" height="28" alt=""> | [**n8n**](apps/n8n) | Workflow automation you can code or click | 2 GB | Postgres |
+| <img src="apps/plausible/logo.svg" width="28" height="28" alt=""> | [**Plausible**](apps/plausible) | Simple, privacy-friendly website analytics | 2 GB | Postgres, ClickHouse |
+| <img src="apps/uptime-kuma/logo.svg" width="28" height="28" alt=""> | [**Uptime Kuma**](apps/uptime-kuma) | Monitor sites and services, with a public status page | 256 MB | None to set up |
+
+Memory is what we recommend for the whole app, with its databases.
+
+## How an app is made
+
+Two files do the work. `compose.yaml` is an ordinary Compose file with blanks in it, and `deploykit.yaml` says where each blank gets its value. This is part of [Ghost](apps/ghost):
+
+```yaml
+# compose.yaml
+services:
+  ghost:
+    environment:
+      url: ${URL}
+      database__connection__host: ${DB_HOST}
+      database__connection__password: ${DB_PASSWORD}
+```
+
+```yaml
+# deploykit.yaml
+domains:
+  web: { service: ghost, port: 2368 }
+
+needs:
+  db: { mysql: 8.4, about: "Posts, members and settings" }
+
+variables:
+  URL: { from: domains.web.url }
+  DB_HOST: { from: needs.db.host }
+  DB_PASSWORD: { from: needs.db.password }
+```
+
+No default passwords, no `latest` tags, and nothing mounted from the rest of your server.
+
+## Add an app
+
+There are empty places on the shelf. Copy the folder of an app like yours, change what's different, and open a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) covers every field and what to test first.
 
 ## License
 
