@@ -59,6 +59,11 @@
       "description": "PostGIS is upgraded by hand, since its data has to move with it",
       "matchPackageNames": ["imresamu/postgis"],
       "enabled": false
+    },
+    {
+      "description": "MongoDB 8.0 has long support. The versions after it don't, and can't be undone",
+      "matchPackageNames": ["mongo"],
+      "allowedVersions": "<8.1"
     }
   ]
 }
