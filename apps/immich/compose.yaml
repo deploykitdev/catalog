@@ -1,0 +1,86 @@
+x-immich: &immich
+  DB_HOSTNAME: postgres
+  DB_PASSWORD: ${DB_PASSWORD}
+  REDIS_HOSTNAME: valkey
+  REDIS_PASSWORD: ${VALKEY_PASSWORD}
+  IMMICH_CONFIG_SERVER_EXTERNAL_DOMAIN: ${URL}
+  IMMICH_CONFIG_MACHINE_LEARNING_ENABLED: ${MACHINE_LEARNING}
+  IMMICH_CONFIG_NEW_VERSION_CHECK_ENABLED: "false"
+
+services:
+  immich:
+    image: ghcr.io/immich-app/immich-server:v4.0.1
+    environment:
+      <<: *immich
+      # The setup page lets whoever opens it first become the admin, or restore a database.
+      IMMICH_ALLOW_SETUP: "false"
+    volumes:
+      - data:/data
+      - cache:/cache
+    depends_on:
+      first-account:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "immich-healthcheck"]
+      start_period: 10m
+
+  first-account:
+    image: ghcr.io/immich-app/immich-server:v4.0.1
+    entrypoint: ["tini", "--", "bash", "/first-account.sh"]
+    environment:
+      <<: *immich
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - data:/data
+      - ./files/first-account.sh:/first-account.sh:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    restart: "no"
+
+  # Immich looks for it under this name. It loads nothing until there is a photo to recognize.
+  immich-machine-learning:
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.1
+    volumes:
+      - models:/cache
+    healthcheck:
+      test: ["CMD", "python3", "healthcheck.py"]
+      start_period: 1m
+
+  postgres:
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-pgvector0.8.7
+    environment:
+      # The usual names in an Immich install, so that a backup of another one can be restored here.
+      POSTGRES_USER: postgres
+      POSTGRES_DB: immich
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: --data-checksums
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    shm_size: 128mb
+    healthcheck:
+      # The image's own check, once Postgres takes connections from other containers.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres && healthcheck.sh"]
+      start_period: 5m
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine
+    command: ["sh", "-c", "exec docker-entrypoint.sh valkey-server --appendonly yes --requirepass \"$$VALKEY_PASSWORD\""]
+    environment:
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD}
+      REDISCLI_AUTH: ${VALKEY_PASSWORD}
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      start_period: 30s
+
+volumes:
+  data:
+  cache:
+  models:
+  postgres-data:
+  valkey-data:

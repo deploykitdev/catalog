@@ -1,0 +1,62 @@
+manifest: 1
+
+name: NodeBB
+tagline: A community forum with live replies and private chats.
+category: communication
+version: 4.17.1 # renovate: image=ghcr.io/nodebb/nodebb
+license: GPL-3.0-or-later
+links:
+  website: https://nodebb.org
+  docs: https://docs.nodebb.org
+  source: https://github.com/NodeBB/NodeBB
+
+recommended_memory: 2GB
+
+domains:
+  web:
+    service: nodebb
+    port: 4567
+
+needs:
+  db:
+    postgres: 18
+    about: Accounts, posts, chats and settings
+
+variables:
+  URL:
+    from: domains.web.url
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  ADMIN_PASSWORD:
+    generate: password
+  ADMIN_EMAIL:
+    ask: { label: Your email address, hint: For the first admin account. You can change it in the forum later., type: email, once: true }
+
+services:
+  nodebb:
+    about: The forum and its admin pages
+  setup:
+    about: Creates the forum and its first admin, and prepares updates
+
+volumes:
+  packages: { backup: false }
+  setup-packages: { backup: false }
+  build: { backup: false }
+
+next:
+  - title: Log in
+    text: Your username is admin, with this password.
+    open: web
+    show: [ADMIN_PASSWORD]
+  - title: Decide who can join
+    text: Anyone can register, and new members' posts wait for your approval. Change this on the admin pages, under Settings and then Users or Posts.
+  - title: Set up email
+    text: Enter your SMTP server on the admin pages, under Settings and then Email, so people can confirm their address and reset a password.

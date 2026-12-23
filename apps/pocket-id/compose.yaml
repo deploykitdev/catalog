@@ -1,0 +1,28 @@
+services:
+  pocket-id:
+    image: ghcr.io/pocket-id/pocket-id:v3.3.0
+    environment:
+      APP_URL: ${URL}
+      # Encrypts the keys that sign tokens, which are kept in the database.
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      # Sign-in attempts are limited per address, so read the visitor's from the proxy.
+      # Trusting only private ranges, and not "true", keeps visitors from making one up.
+      TRUST_PROXY: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7
+      ANALYTICS_DISABLED: "true"
+      STATIC_API_KEY:
+      SMTP_ENABLED:
+      SMTP_HOST:
+      SMTP_FROM:
+      SMTP_TLS:
+      SMTP_PORT:
+      SMTP_USER:
+      SMTP_PASSWORD:
+    volumes:
+      - data:/app/data
+    healthcheck:
+      # The image has no shell or HTTP client, only Pocket ID itself.
+      test: ["CMD", "/app/pocket-id", "healthcheck", "--endpoint", "http://127.0.0.1:1411"]
+      start_period: 1m
+
+volumes:
+  data:
