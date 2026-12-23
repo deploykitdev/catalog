@@ -24,6 +24,7 @@ Each app is a small folder that says what it is, how it runs, and what deploykit
 
 | | App | What it's for | Memory | Database |
 | :-: | :-- | :-- | --: | :-- |
+| <img src="apps/bento-pdf/logo.svg" width="28" height="28" alt=""> | [**BentoPDF**](apps/bento-pdf) | Merge, edit, sign and convert PDFs in your browser | 128 MB | None to set up |
 | <img src="apps/chatwoot/logo.svg" width="28" height="28" alt=""> | [**Chatwoot**](apps/chatwoot) | Customer support inbox for live chat, email and social media | 4 GB | Postgres, Redis |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/docmost/logo.dark.svg"><img src="apps/docmost/logo.svg" width="28" height="28" alt=""></picture> | [**Docmost**](apps/docmost) | A shared wiki your team edits together in real time | 2 GB | Postgres, Redis |
 | <img src="apps/docuseal/logo.svg" width="28" height="28" alt=""> | [**DocuSeal**](apps/docuseal) | Turn PDFs into forms that people fill in and sign online | 1 GB | Postgres |
