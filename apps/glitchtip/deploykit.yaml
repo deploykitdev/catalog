@@ -1,0 +1,50 @@
+manifest: 1
+
+name: GlitchTip
+tagline: Error tracking that works with Sentry's SDKs.
+category: monitoring
+version: 7.0.3 # renovate: image=glitchtip/glitchtip
+license: MIT
+links:
+  website: https://glitchtip.com
+  docs: https://glitchtip.com/documentation
+  source: https://gitlab.com/glitchtip/glitchtip-backend
+
+recommended_memory: 1GB
+
+domains:
+  web: { service: glitchtip, port: 8000 }
+
+variables:
+  URL: { from: domains.web.url }
+  HOST: { from: domains.web.host }
+  SECRET_KEY: { generate: hex, bytes: 32 }
+  DB_PASSWORD: { generate: password }
+  ENABLE_USER_REGISTRATION:
+    ask:
+      label: Who can register
+      hint: To invite people who have no account yet, allow anyone while they join.
+      options:
+        "false": Only the first person
+        "true": Anyone
+      default: "false"
+  DEFAULT_FROM_EMAIL:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  EMAIL_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  EMAIL_PORT:
+    ask: { label: SMTP port, hint: Usually 587. GlitchTip uses 25 if this is empty., type: number, group: Email, optional: true }
+  EMAIL_USE_TLS:
+    ask: { label: Encryption, hint: Port 587 needs STARTTLS., group: Email, optional: true, options: { "true": STARTTLS, "false": None } }
+  EMAIL_HOST_USER:
+    ask: { label: SMTP user, group: Email, optional: true }
+  EMAIL_HOST_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  glitchtip: { about: "The website, the address your apps send errors to, and the background jobs" }
+  postgres: { kind: postgres, about: "Accounts, projects and every error" }
+
+next:
+  - { title: Create the first account, text: Open GlitchTip and choose to register. The first account can make the organization that holds your projects., open: web }
+  - { title: Connect an app, text: "Create a project, then give the DSN it shows to the Sentry SDK in your app." }

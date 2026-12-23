@@ -29,6 +29,7 @@ Each app is a small folder that says what it is, how it runs, and what deploykit
 | <img src="apps/docuseal/logo.svg" width="28" height="28" alt=""> | [**DocuSeal**](apps/docuseal) | Turn PDFs into forms that people fill in and sign online | 1 GB | Postgres |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/ghost/logo.dark.svg"><img src="apps/ghost/logo.svg" width="28" height="28" alt=""></picture> | [**Ghost**](apps/ghost) | Publishing and newsletters for independent writers | 1 GB | MySQL |
 | <img src="apps/gitea/logo.svg" width="28" height="28" alt=""> | [**Gitea**](apps/gitea) | Lightweight Git hosting with code review and CI | 512 MB | Postgres |
+| <img src="apps/glitchtip/logo.svg" width="28" height="28" alt=""> | [**GlitchTip**](apps/glitchtip) | Error tracking that works with Sentry's SDKs | 1 GB | Postgres |
 | <img src="apps/n8n/logo.svg" width="28" height="28" alt=""> | [**n8n**](apps/n8n) | Workflow automation you can code or click | 2 GB | Postgres |
 | <img src="apps/plausible/logo.svg" width="28" height="28" alt=""> | [**Plausible**](apps/plausible) | Simple, privacy-friendly website analytics | 2 GB | Postgres, ClickHouse |
 | <img src="apps/uptime-kuma/logo.svg" width="28" height="28" alt=""> | [**Uptime Kuma**](apps/uptime-kuma) | Monitor sites and services, with a public status page | 256 MB | None to set up |

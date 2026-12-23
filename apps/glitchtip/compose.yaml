@@ -1,0 +1,43 @@
+services:
+  glitchtip:
+    image: glitchtip/glitchtip:7.0.3
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      GLITCHTIP_DOMAIN: ${URL}
+      ALLOWED_HOSTS: ${HOST},127.0.0.1
+      SECRET_KEY: ${SECRET_KEY}
+      DATABASE_URL: postgres://glitchtip:${DB_PASSWORD}@postgres:5432/glitchtip
+      VALKEY_URL: ""
+      ENABLE_USER_REGISTRATION: ${ENABLE_USER_REGISTRATION}
+      ENABLE_ADMIN: "false"
+      ENABLE_OPENAPI: "false"
+      DEFAULT_FROM_EMAIL:
+      EMAIL_HOST:
+      EMAIL_PORT:
+      EMAIL_USE_TLS:
+      EMAIL_HOST_USER:
+      EMAIL_HOST_PASSWORD:
+    volumes:
+      - uploads:/code/uploads
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/_health/', timeout=5)"]
+      start_period: 3m
+
+  postgres:
+    image: postgres:18.7-alpine
+    command: ["postgres", "-c", "max_locks_per_transaction=512"]
+    environment:
+      POSTGRES_USER: glitchtip
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: glitchtip
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "glitchtip"]
+      start_period: 1m
+
+volumes:
+  uploads:
+  postgres-data:

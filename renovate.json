@@ -21,6 +21,12 @@
       "description": "A bundled database is upgraded by hand, since its data has to move with it",
       "matchPackageNames": ["clickhouse/clickhouse-server"],
       "enabled": false
+    },
+    {
+      "description": "A new major version of Postgres can't open the data of the old one",
+      "matchPackageNames": ["postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ]
 }
