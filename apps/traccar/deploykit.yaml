@@ -1,0 +1,128 @@
+manifest: 1
+
+name: Traccar
+tagline: See your vehicles and GPS trackers on a map, live and over time.
+category: business
+version: 6.18.1 # renovate: image=traccar/traccar
+license: Apache-2.0
+links:
+  website: https://www.traccar.org
+  docs: https://www.traccar.org/documentation/
+  source: https://github.com/traccar/traccar
+
+recommended_memory: 1GB
+
+domains:
+  web:
+    service: traccar
+    port: 8082
+
+# The protocols Traccar's docs describe as common, and the ones most of its supported devices use.
+ports:
+  gps103:
+    service: traccar
+    port: 5001
+    prefer: 5001
+    about: Coban trackers (gps103)
+  gl200:
+    service: traccar
+    port: 5004
+    prefer: 5004
+    about: Queclink trackers (gl200)
+  h02:
+    service: traccar
+    port: 5013
+    prefer: 5013
+    about: Low-cost trackers such as LK-GPS and Cantrack (h02)
+  jt808:
+    service: traccar
+    port: 5015
+    prefer: 5015
+    about: Trackers that speak JT/T 808 (jt808)
+  gt06:
+    service: traccar
+    port: 5023
+    prefer: 5023
+    about: Concox and Jimi trackers, and many like them (gt06)
+  teltonika:
+    service: traccar
+    port: 5027
+    prefer: 5027
+    about: Teltonika trackers (teltonika)
+  watch:
+    service: traccar
+    port: 5093
+    prefer: 5093
+    about: GPS watches and pet trackers (watch)
+
+needs:
+  db:
+    postgres: 16
+    about: Accounts, devices and the location history
+
+variables:
+  URL:
+    from: domains.web.url
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  GEOCODER_ENABLE:
+    ask:
+      label: Street addresses in reports
+      hint: To find an address, Traccar has to send the coordinates to LocationIQ.
+      options:
+        "false": Show coordinates only
+        "true": Look them up at LocationIQ
+      default: "false"
+  GEOCODER_KEY:
+    ask: { label: LocationIQ key, hint: "Without one, Traccar uses a key it comes with, which every server shares.", type: password, optional: true }
+  JAVA_TOOL_OPTIONS:
+    ask:
+      label: Memory for Traccar
+      hint: More helps with hundreds of trackers. The server needs about 500 MB on top of this.
+      options:
+        "-Xmx512m": 512 MB
+        "-Xmx1g": 1 GB
+        "-Xmx2g": 2 GB
+        "-Xmx4g": 4 GB
+      default: "-Xmx512m"
+  MAIL_SMTP_FROM:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  MAIL_SMTP_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  MAIL_SMTP_PORT:
+    ask: { label: SMTP port, hint: Traccar uses 25 if this is empty., type: number, group: Email, optional: true }
+  MAIL_SMTP_SSL_ENABLE:
+    ask:
+      label: SMTP encryption
+      hint: Traccar uses STARTTLS if this is empty.
+      group: Email
+      optional: true
+      options:
+        "false": STARTTLS, usually port 587
+        "true": TLS, usually port 465
+  MAIL_SMTP_USERNAME:
+    ask: { label: SMTP user, group: Email, optional: true }
+  MAIL_SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  traccar:
+    about: The website, the API and the ports that trackers talk to
+
+next:
+  - title: Create your account
+    text: Whoever opens it first makes the admin's account, so do this right away. After that, nobody else can register.
+    open: web
+  - title: Add a device
+    text: Press the plus sign. The identifier is the IMEI of a tracker, or the one the Traccar Client app shows on a phone.
+    open: web
+  - title: Connect it
+    text: In the Traccar Client app, enter this site's address as the server, without a port. A GPS tracker needs your domain and the port for its brand, listed in this app's description.

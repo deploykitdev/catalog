@@ -1,0 +1,75 @@
+services:
+  web:
+    image: ghcr.io/jitsi/web:stable-11653
+    environment:
+      PUBLIC_URL: ${URL}
+      XMPP_BOSH_URL_BASE: http://prosody:5280
+      DISABLE_HTTPS: "1"
+      ENABLE_IPV6: "0"
+      ENABLE_AUTH: "1"
+      ENABLE_GUESTS: "1"
+      ENABLE_THIRD_PARTY_REQUESTS: "0"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/config.js"]
+      start_period: 1m
+
+  prosody:
+    image: ghcr.io/jitsi/prosody:stable-11653
+    # The image doesn't make the account that starts meetings. with-contenv passes on the password,
+    # which the image otherwise keeps from this command.
+    command:
+      - /command/with-contenv
+      - bash
+      - -c
+      - |
+        until [ -f /var/lib/prosody/data/meet%2ejitsi/accounts/host.dat ]; do
+          prosodyctl --config /run/prosody/config/prosody.cfg.lua shell user create host@meet.jitsi "$$HOST_PASSWORD" || sleep 2
+        done
+        exec sleep infinity
+    environment:
+      AUTH_TYPE: internal
+      ENABLE_AUTH: "1"
+      ENABLE_GUESTS: "1"
+      ENABLE_IPV6: "0"
+      HOST_PASSWORD: ${HOST_PASSWORD}
+      JICOFO_AUTH_PASSWORD: ${JICOFO_PASSWORD}
+      JVB_AUTH_PASSWORD: ${JVB_PASSWORD}
+    volumes:
+      - accounts:/var/lib/prosody
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:5280/health && test -f /var/lib/prosody/data/meet%2ejitsi/accounts/host.dat"]
+      start_period: 1m
+
+  jicofo:
+    image: ghcr.io/jitsi/jicofo:stable-11653
+    environment:
+      AUTH_TYPE: internal
+      ENABLE_AUTH: "1"
+      XMPP_SERVER: prosody
+      JICOFO_AUTH_PASSWORD: ${JICOFO_PASSWORD}
+      JICOFO_ENABLE_HEALTH_CHECKS: "1"
+      JICOFO_MAX_MEMORY: 1024m
+    depends_on:
+      prosody:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8888/about/health"]
+      start_period: 1m
+
+  jvb:
+    image: ghcr.io/jitsi/jvb:stable-11653
+    environment:
+      XMPP_SERVER: prosody
+      JVB_AUTH_PASSWORD: ${JVB_PASSWORD}
+      JVB_PORT: "10000"
+      JVB_ADVERTISE_IPS:
+      VIDEOBRIDGE_MAX_MEMORY: 2048m
+    depends_on:
+      prosody:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/about/health"]
+      start_period: 1m
+
+volumes:
+  accounts:

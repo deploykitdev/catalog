@@ -1,0 +1,9 @@
+services:
+  bentopdf:
+    image: ghcr.io/alam00000/bentopdf-simple:2.8.12
+    environment:
+      # Anyone with the address can use it, so keep it out of search results.
+      ROBOTS_NOINDEX: "true"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      start_period: 30s
