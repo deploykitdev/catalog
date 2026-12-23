@@ -44,6 +44,16 @@
       "description": "Jitsi numbers its images stable-11653, which isn't a version Renovate knows",
       "matchPackageNames": ["ghcr.io/jitsi/**"],
       "versioning": "regex:^stable-(?<minor>\\d+)(?:-(?<patch>\\d+))?$"
+    },
+    {
+      "description": "Meilisearch follows the version in Karakeep's own Compose file, since its data can't go back",
+      "matchPackageNames": ["getmeili/meilisearch"],
+      "enabled": false
+    },
+    {
+      "description": "Chrome's tags end in a revision, such as 159.0.8154.112-r1",
+      "matchPackageNames": ["ghcr.io/karakeep-app/karakeep-chrome"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-r(?<revision>\\d+)$"
     }
   ]
 }
