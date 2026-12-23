@@ -1,0 +1,50 @@
+x-environment: &environment
+  SECRET_KEY: ${SECRET_KEY}
+  ALLOWED_HOSTS: ${HOST},127.0.0.1
+  TZ: UTC
+  DB_ENGINE: django.db.backends.postgresql
+  POSTGRES_HOST: ${DB_HOST}
+  POSTGRES_PORT: ${DB_PORT}
+  POSTGRES_DB: ${DB_NAME}
+  POSTGRES_USER: ${DB_USER}
+  POSTGRES_PASSWORD: ${DB_PASSWORD}
+
+services:
+  tandoor:
+    image: vabene1111/recipes:2.7.12
+    environment:
+      <<: *environment
+      # Each worker counts login attempts and remembers units and households on its own.
+      # With one, all of Tandoor sees the same.
+      GUNICORN_WORKERS: "1"
+      GUNICORN_THREADS: "8"
+      DEFAULT_FROM_EMAIL:
+      EMAIL_HOST:
+      EMAIL_PORT:
+      EMAIL_USE_TLS:
+      EMAIL_USE_SSL:
+      EMAIL_HOST_USER:
+      EMAIL_HOST_PASSWORD:
+    volumes:
+      - media:/opt/recipes/mediafiles
+      - ./files/real-ip.conf:/opt/recipes/http.d/real-ip.conf:ro
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/api/server-settings/current/"]
+      start_period: 3m
+
+  setup:
+    image: vabene1111/recipes:2.7.12
+    entrypoint: ["/opt/recipes/venv/bin/python", "/setup.py"]
+    environment:
+      <<: *environment
+      HOST: ${HOST}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - ./files/setup.py:/setup.py:ro
+    restart: "no"
+
+volumes:
+  media:

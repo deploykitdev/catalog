@@ -1,0 +1,84 @@
+manifest: 1
+
+name: Nextcloud
+tagline: Store, sync and share your files on your own server.
+category: productivity
+version: 35.0.4 # renovate: image=nextcloud
+update_from: 34.0.0
+license: AGPL-3.0-or-later
+links:
+  website: https://nextcloud.com
+  docs: https://docs.nextcloud.com
+  source: https://github.com/nextcloud/server
+
+recommended_memory: 2GB
+
+domains:
+  web:
+    service: nextcloud
+    port: 80
+
+needs:
+  db:
+    postgres: 18
+    about: Accounts, shares and the list of files
+
+variables:
+  URL:
+    from: domains.web.url
+  SCHEME:
+    from: domains.web.scheme
+  ADMIN_PASSWORD:
+    generate: password
+  REDIS_PASSWORD:
+    generate: password
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  SMTP_HOST:
+    ask: { label: SMTP server, hint: Fill in both parts of the sender too. Email stays off without them., group: Email, optional: true }
+  MAIL_FROM_ADDRESS:
+    ask: { label: "Sender, before the @", hint: "Such as cloud, for cloud@example.com.", group: Email, optional: true }
+  MAIL_DOMAIN:
+    ask: { label: "Sender, after the @", hint: "Such as example.com, for cloud@example.com.", group: Email, optional: true }
+  SMTP_PORT:
+    ask: { label: SMTP port, hint: "Usually 587, or 465 with TLS. Nextcloud uses 25 if both this and the encryption are empty.", type: number, group: Email, optional: true }
+  SMTP_SECURE:
+    ask:
+      label: Encryption
+      hint: If this is empty, Nextcloud uses STARTTLS when the server offers it.
+      group: Email
+      optional: true
+      options:
+        ssl: TLS, usually port 465
+  SMTP_NAME:
+    ask: { label: SMTP user, group: Email, optional: true }
+  SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  nextcloud:
+    about: The website, and the server the apps sync with
+  cron:
+    about: Runs Nextcloud's scheduled tasks every five minutes
+  redis:
+    kind: redis
+    about: Logins, file locks and a cache
+
+next:
+  - title: Log in
+    text: Your username is admin, and this is your password.
+    open: web
+    show: [ADMIN_PASSWORD]
+  - title: Add the apps you want
+    text: Calendar, Contacts and others are under Apps, in the menu at the top right.
+    open: web
+  - title: Connect your devices
+    text: Install Nextcloud on your computer or phone and give it this address.
