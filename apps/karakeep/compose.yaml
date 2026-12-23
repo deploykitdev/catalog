@@ -1,0 +1,86 @@
+x-karakeep: &karakeep
+  DATA_DIR: /data
+  DB_WAL_MODE: "true"
+  NEXTAUTH_URL: ${URL}
+  NEXTAUTH_SECRET: ${SECRET}
+  LOG_LEVEL: info
+
+services:
+  karakeep:
+    image: ghcr.io/karakeep-app/karakeep:0.36.0
+    environment:
+      <<: *karakeep
+      DISABLE_SIGNUPS: "true"
+      # Off by default, and without it nothing limits guesses at a password.
+      RATE_LIMITING_ENABLED: "true"
+      DISABLE_NEW_RELEASE_CHECK: "true"
+      MEILI_ADDR: http://meilisearch:7700
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      BROWSER_WEB_URL: http://chrome:9222
+      OPENAI_API_KEY:
+      OPENAI_BASE_URL:
+      INFERENCE_TEXT_MODEL:
+      INFERENCE_IMAGE_MODEL:
+      SMTP_HOST:
+      SMTP_PORT:
+      SMTP_SECURE:
+      SMTP_USER:
+      SMTP_PASSWORD:
+      SMTP_FROM:
+    volumes:
+      - data:/data
+    depends_on:
+      owner:
+        condition: service_completed_successfully
+      meilisearch:
+        condition: service_healthy
+      chrome:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      start_period: 2m
+
+  owner:
+    image: ghcr.io/karakeep-app/karakeep:0.36.0
+    entrypoint: ["node", "/create-owner.mjs"]
+    environment:
+      <<: *karakeep
+      OWNER_EMAIL: ${OWNER_EMAIL}
+      OWNER_PASSWORD: ${OWNER_PASSWORD}
+    volumes:
+      - data:/data
+      - ./files/create-owner.mjs:/create-owner.mjs:ro
+    restart: "no"
+
+  chrome:
+    image: ghcr.io/karakeep-app/karakeep-chrome:159.0.8154.112-r1
+    # The flags of Karakeep's own Compose file. As there, Chrome runs without its
+    # sandbox, which needs rights that Docker doesn't give by default.
+    command:
+      - --disable-gpu
+      - --disable-dev-shm-usage
+      - --hide-scrollbars
+      - --disable-blink-features=AutomationControlled
+      - --window-size=1440,900
+    healthcheck:
+      # The image has no HTTP client.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9222 && printf 'GET /json/version HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nConnection: close\\r\\n\\r\\n' >&3 && timeout 5 grep -q webSocketDebuggerUrl <&3"]
+      start_period: 1m
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.55.0
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      MEILI_NO_ANALYTICS: "true"
+      # A newer Meilisearch refuses the old one's data unless it may convert it.
+      MEILI_UPGRADE_DB: "true"
+    volumes:
+      - meilisearch-data:/meili_data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7700/health"]
+      start_period: 5m
+
+volumes:
+  data:
+  meilisearch-data:
