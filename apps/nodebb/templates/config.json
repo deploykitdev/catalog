@@ -1,0 +1,13 @@
+{
+    "url": "${URL}",
+    "port": 4567,
+    "database": "postgres",
+    "postgres": {
+        "host": "${DB_HOST}",
+        "port": "${DB_PORT}",
+        "database": "${DB_NAME}",
+        "username": "${DB_USER}",
+        "password": "${DB_PASSWORD}"
+    },
+    "trust_proxy": 1
+}
