@@ -1,0 +1,48 @@
+services:
+  openobserve:
+    image: openobserve/openobserve:v1.3.0
+    environment:
+      ZO_DATA_DIR: /data/
+      ZO_WEB_URL: ${URL}
+      ZO_ROOT_USER_EMAIL: ${ROOT_EMAIL}
+      ZO_ROOT_USER_PASSWORD: ${ROOT_PASSWORD}
+      ZO_TELEMETRY: "false"
+      # Anyone could read /metrics, which names the organizations and counts their requests.
+      ZO_PROMETHEUS_ENABLED: "false"
+      ZO_COMPACT_DATA_RETENTION_DAYS: ${RETENTION_DAYS}
+      # The share of its memory limit for caches, new data and each search. The usual 80 leaves
+      # too little for the rest of it, and one large search could kill it.
+      ZO_MEMORY_BUDGET_PERCENT: "50"
+      # In MB: the most its caches use, and the free disk below which it refuses new data.
+      ZO_DISK_CACHE_MAX_SIZE: "10240"
+      ZO_DISK_CIRCUIT_BREAKER_ENABLED: "true"
+      ZO_DISK_CIRCUIT_BREAKER_THRESHOLD: "2048"
+      ZO_SMTP_ENABLED:
+      ZO_SMTP_FROM_EMAIL:
+      ZO_SMTP_HOST:
+      ZO_SMTP_PORT:
+      ZO_SMTP_ENCRYPTION:
+      ZO_SMTP_USER_NAME:
+      ZO_SMTP_PASSWORD:
+    volumes:
+      - data:/data
+      - tools:/tools:ro
+    depends_on:
+      tools:
+        condition: service_completed_successfully
+    healthcheck:
+      # OpenObserve's own status command stops working when the first password is changed.
+      test: ["CMD", "/tools/busybox", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5080/healthz"]
+      start_period: 2m
+
+  # The image has no shell or HTTP client, so the health check borrows one.
+  tools:
+    image: busybox:1.37.0-musl
+    command: ["cp", "-f", "/bin/busybox", "/tools/busybox"]
+    volumes:
+      - tools:/tools
+    restart: "no"
+
+volumes:
+  data:
+  tools:

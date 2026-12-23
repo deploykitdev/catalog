@@ -1,0 +1,84 @@
+x-penpot: &penpot
+  PENPOT_PUBLIC_URI: ${URL}
+  # The prepl server is what manage.py talks to. It listens on localhost, inside the backend's container only.
+  PENPOT_FLAGS: disable-registration disable-email-verification disable-admin-console disable-onboarding enable-prepl-server ${EMAIL_FLAG}
+  PENPOT_TELEMETRY_ENABLED: "false"
+
+services:
+  frontend:
+    image: penpotapp/frontend:2.20.0
+    environment:
+      <<: *penpot
+      PENPOT_BACKEND_URI: http://backend:6060
+      PENPOT_EXPORTER_URI: http://exporter:6061
+    volumes:
+      - assets:/opt/data/assets
+    depends_on:
+      backend:
+        condition: service_healthy
+      exporter:
+        condition: service_healthy
+    healthcheck:
+      # The image has no HTTP client. The backend answers this one, through nginx.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /readyz HTTP/1.0\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"]
+      start_period: 1m
+
+  backend:
+    image: penpotapp/backend:2.20.0
+    command: ["bash", "/start.sh"]
+    environment:
+      <<: *penpot
+      ACCOUNT_EMAIL: ${ACCOUNT_EMAIL}
+      ACCOUNT_PASSWORD: ${ACCOUNT_PASSWORD}
+      PENPOT_SECRET_KEY: ${SECRET_KEY}
+      PENPOT_EXPORTER_SHARED_KEY: ${EXPORTER_KEY}
+      PENPOT_DATABASE_URI: postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+      PENPOT_DATABASE_USERNAME: ${DB_USER}
+      PENPOT_DATABASE_PASSWORD: ${DB_PASSWORD}
+      PENPOT_REDIS_URI: redis://:${VALKEY_PASSWORD}@valkey:6379/0
+      PENPOT_OBJECTS_STORAGE_BACKEND: fs
+      PENPOT_OBJECTS_STORAGE_FS_DIRECTORY: /opt/data/assets
+      PENPOT_SMTP_DEFAULT_FROM:
+      PENPOT_SMTP_HOST:
+      PENPOT_SMTP_PORT: ${PENPOT_SMTP_PORT}
+      PENPOT_SMTP_TLS: "true"
+      PENPOT_SMTP_SSL:
+      PENPOT_SMTP_USERNAME:
+      PENPOT_SMTP_PASSWORD:
+    volumes:
+      - assets:/opt/data/assets
+      - ./files/start.sh:/start.sh:ro
+    depends_on:
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:6060/readyz && test -f /opt/data/assets/.first-account"]
+      start_period: 5m
+
+  exporter:
+    image: penpotapp/exporter:2.20.0
+    environment:
+      <<: *penpot
+      PENPOT_INTERNAL_URI: http://frontend:8080
+      PENPOT_EXPORTER_SHARED_KEY: ${EXPORTER_KEY}
+      PENPOT_REDIS_URI: redis://:${VALKEY_PASSWORD}@valkey:6379/0
+    depends_on:
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:6061/readyz"]
+      start_period: 1m
+
+  # Nothing here has to last: Penpot keeps its jobs in Postgres.
+  valkey:
+    image: valkey/valkey:8.1.13-alpine
+    command: ["sh", "-c", "exec docker-entrypoint.sh valkey-server --save '' --maxmemory 128mb --maxmemory-policy volatile-lfu --requirepass \"$$VALKEY_PASSWORD\""]
+    environment:
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD}
+      REDISCLI_AUTH: ${VALKEY_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      start_period: 30s
+
+volumes:
+  assets:
