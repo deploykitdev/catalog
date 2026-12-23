@@ -1,0 +1,89 @@
+manifest: 1
+
+name: PeerTube
+tagline: Host and stream your own videos.
+category: media
+version: 9.0.1 # renovate: image=chocobozzz/peertube
+license: AGPL-3.0-or-later
+links:
+  website: https://joinpeertube.org
+  docs: https://docs.joinpeertube.org
+  source: https://github.com/Chocobozzz/PeerTube
+
+recommended_memory: 4GB
+
+domains:
+  web:
+    service: peertube
+    port: 9000
+
+ports:
+  live:
+    service: peertube
+    port: 1935
+    prefer: 1935
+
+needs:
+  db:
+    postgres: 17
+    about: Accounts, channels, comments and the list of videos
+
+variables:
+  HOST:
+    from: domains.web.host
+  SECRET:
+    generate: hex
+    bytes: 32
+  ADMIN_PASSWORD:
+    generate: password
+  REDIS_PASSWORD:
+    generate: password
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  PEERTUBE_ADMIN_EMAIL:
+    ask:
+      label: Your email address
+      hint: For the admin's account and the site's contact form. Change it here, not in PeerTube's settings.
+      type: email
+  PEERTUBE_SMTP_HOSTNAME:
+    ask: { label: SMTP server, group: Email, optional: true }
+  PEERTUBE_SMTP_FROM:
+    ask: { label: Sender, hint: Fill this in too if you set a server., type: email, group: Email, optional: true }
+  PEERTUBE_SMTP_TLS:
+    ask:
+      label: Encryption
+      hint: PeerTube uses TLS if this is empty.
+      group: Email
+      optional: true
+      options:
+        "true": TLS, usually port 465
+        "false": STARTTLS, usually port 587
+  PEERTUBE_SMTP_PORT:
+    ask: { label: SMTP port, hint: PeerTube uses 465 if this is empty., type: number, group: Email, optional: true }
+  PEERTUBE_SMTP_USERNAME:
+    ask: { label: SMTP user, group: Email, optional: true }
+  PEERTUBE_SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  peertube:
+    about: The website, the player and the conversion of videos
+  redis:
+    kind: redis
+    about: Videos that wait to be converted, and other jobs
+
+next:
+  - title: Log in
+    text: The user is root, and this is its password. PeerTube also writes it in its log, so change it under your account.
+    open: web
+    show: [ADMIN_PASSWORD]
+  - title: Look at the conversion settings
+    text: Each video is kept in its own resolution. Under Administration you can add smaller ones, for people with a slow connection.
