@@ -25,7 +25,7 @@
     },
     {
       "description": "A bundled database is upgraded by hand, since its data has to move with it",
-      "matchPackageNames": ["clickhouse/clickhouse-server"],
+      "matchPackageNames": ["clickhouse/clickhouse-server", "ghcr.io/immich-app/postgres"],
       "enabled": false
     },
     {
