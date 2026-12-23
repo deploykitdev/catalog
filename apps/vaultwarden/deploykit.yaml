@@ -1,0 +1,59 @@
+manifest: 1
+
+name: Vaultwarden
+tagline: Password manager server for the Bitwarden apps.
+category: security
+version: 1.38.0 # renovate: image=vaultwarden/server
+license: AGPL-3.0
+links:
+  website: https://github.com/dani-garcia/vaultwarden
+  docs: https://github.com/dani-garcia/vaultwarden/wiki
+  source: https://github.com/dani-garcia/vaultwarden
+
+recommended_memory: 256MB
+
+domains:
+  web:
+    service: vaultwarden
+    port: 80
+
+variables:
+  URL:
+    from: domains.web.url
+  ADMIN_TOKEN:
+    generate: password
+  SMTP_HOST:
+    ask: { label: SMTP server, hint: Vaultwarden only starts if the sender is filled in too., group: Email, optional: true }
+  SMTP_FROM:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  SMTP_SECURITY:
+    ask:
+      label: Encryption
+      hint: Vaultwarden uses STARTTLS if this is empty.
+      group: Email
+      options:
+        starttls: STARTTLS
+        force_tls: TLS
+        "off": None
+      optional: true
+  SMTP_PORT:
+    ask: { label: SMTP port, hint: "If this is empty, it follows the encryption: 587, 465 or 25.", type: number, group: Email, optional: true }
+  SMTP_USERNAME:
+    ask: { label: SMTP user, group: Email, optional: true }
+  SMTP_PASSWORD:
+    ask: { label: SMTP password, hint: Needed if you set a user., type: password, group: Email, optional: true }
+
+services:
+  vaultwarden:
+    about: The web vault, the admin page and the server the apps sync with
+
+next:
+  - title: Invite yourself
+    text: Add /admin to the address, sign in with this password, and invite your own email address under Users.
+    open: web
+    show: [ADMIN_TOKEN]
+  - title: Create your account
+    text: Choose "Create account" on the login page and use the address you invited. If you set up email, follow the link you are sent instead.
+    open: web
+  - title: Connect your apps
+    text: In a Bitwarden app or browser extension, choose self-hosted on the login screen and enter this address.
