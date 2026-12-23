@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  DEPLOYCTL_VERSION: v0.1.0 # renovate: repo=deploykitdev/deploykit
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      apps: ${{ steps.changed.outputs.apps }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install deployctl
+        run: |
+          gh release download "$DEPLOYCTL_VERSION" -R deploykitdev/deploykit -D "$RUNNER_TEMP" -p deployctl-linux-amd64 -p SHA256SUMS
+          (cd "$RUNNER_TEMP" && sha256sum --check --ignore-missing SHA256SUMS)
+          sudo install "$RUNNER_TEMP/deployctl-linux-amd64" /usr/local/bin/deployctl
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: deployctl catalog check
+      # A change to this workflow, such as a new deployctl, starts every app.
+      - name: Find the apps to start
+        id: changed
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- .github/workflows/ci.yml; then
+            slugs=$(git diff --name-only --no-renames HEAD^1 HEAD -- apps ':!apps/*/README.md' ':!apps/*/logo*.svg' | cut -d / -f 2 | sort -u)
+          else
+            slugs=$(ls apps)
+          fi
+          apps=$(for slug in $slugs; do if [ -d "apps/$slug" ]; then echo "$slug"; fi; done | jq -Rnc '[inputs]')
+          echo "apps=$apps" | tee -a "$GITHUB_OUTPUT"
+
+  run:
+    needs: check
+    if: github.event_name == 'pull_request' && needs.check.outputs.apps != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.check.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install deployctl
+        run: |
+          gh release download "$DEPLOYCTL_VERSION" -R deploykitdev/deploykit -D "$RUNNER_TEMP" -p deployctl-linux-amd64 -p SHA256SUMS
+          (cd "$RUNNER_TEMP" && sha256sum --check --ignore-missing SHA256SUMS)
+          sudo install "$RUNNER_TEMP/deployctl-linux-amd64" /usr/local/bin/deployctl
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: deployctl catalog run "$APP" --test
+        env:
+          APP: ${{ matrix.app }}

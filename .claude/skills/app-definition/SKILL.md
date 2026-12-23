@@ -11,7 +11,13 @@ A definition is **proven** when someone could install it, log in and keep their 
 
 ## Get deployctl
 
-`deployctl` validates definitions. If it isn't installed, build it from a checkout of deploykit, with `go build -o <somewhere>/deployctl ./cmd/deployctl`. With no access to either, do every other step by hand, and say in your report that the definition is not proven.
+`deployctl` validates definitions. If it isn't installed, get the latest release; `DEPLOYCTL_DIR` picks a folder other than `/usr/local/bin`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/deploykitdev/deploykit/main/cmd/deployctl/install.sh | sh
+```
+
+If you can't install it, do every other step by hand, and say in your report that the definition is not proven.
 
 Run it from the root of this repository. `run` needs Docker.
 

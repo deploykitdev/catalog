@@ -87,9 +87,17 @@ An ordinary Compose file, with less allowed in it:
 
 With a coding agent, have it follow the [app-definition skill](.claude/skills/app-definition/SKILL.md), which goes from a project's docs to a tested entry.
 
-deploykit's command line tool, `deployctl`, has a command for each step. It isn't public yet, so for now we run both on your pull request for you.
+deploykit's command line tool, `deployctl`, tests an app on your own computer. Install it on macOS or Linux:
 
+```sh
+curl -fsSL https://raw.githubusercontent.com/deploykitdev/deploykit/main/cmd/deployctl/install.sh | sh
 ```
+
+It has two commands, and the second needs Docker:
+
+```sh
 deployctl catalog check my-app    # lists everything that doesn't fit the format
 deployctl catalog run my-app      # starts it with Docker, and deletes it when you stop
 ```
+
+Your pull request runs them too: it checks every app, and starts each one you changed. It doesn't log in, so that part is still yours to test.

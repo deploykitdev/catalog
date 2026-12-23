@@ -9,6 +9,12 @@
       "matchStrings": ["\\nversion: (?<currentValue>\\S+) # renovate: image=(?<depName>\\S+)"],
       "datasourceTemplate": "docker",
       "extractVersionTemplate": "^v?(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": ["DEPLOYCTL_VERSION: (?<currentValue>\\S+) # renovate: repo=(?<depName>\\S+)"],
+      "datasourceTemplate": "github-releases"
     }
   ],
   "packageRules": [
