@@ -1,0 +1,67 @@
+services:
+  weblate:
+    image: weblate/weblate:2026.12.2.0
+    entrypoint: ["bash", "-euc"]
+    command:
+      - |
+        # The domain with its port, if it has one.
+        export WEBLATE_SITE_DOMAIN="$${URL#*://}"
+        case $$URL in https://*) export WEBLATE_ENABLE_HTTPS=1 ;; esac
+        # Without a mail server, Weblate would keep trying one on localhost.
+        [ -n "$${WEBLATE_EMAIL_HOST:-}" ] || export WEBLATE_EMAIL_BACKEND=django.core.mail.backends.dummy.EmailBackend
+        exec /app/bin/start runserver
+    environment:
+      URL: ${URL}
+      WEBLATE_SITE_DOMAIN: ${DOMAIN}
+      WEBLATE_ALLOWED_HOSTS: ${DOMAIN},127.0.0.1,localhost
+      WEBLATE_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      WEBLATE_ADMIN_EMAIL: ${ADMIN_EMAIL}
+      WEBLATE_REQUIRE_LOGIN: ${REQUIRE_LOGIN}
+      WEBLATE_REGISTRATION_OPEN: ${REGISTRATION_OPEN}
+      # Login attempts are limited per address, so read the visitor's from the proxy.
+      WEBLATE_IP_PROXY_HEADER: HTTP_X_FORWARDED_FOR
+      WEBLATE_TRUSTED_PROXY_ADDRESSES: 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fc00::/7
+      WEBLATE_SECURE_PROXY_SSL_HEADER: HTTP_X_FORWARDED_PROTO,https
+      # Weblate sizes itself after the whole server unless these are set.
+      WEBLATE_WORKERS: "2"
+      CELERY_COMBINED_OPTIONS: --concurrency 2
+      POSTGRES_HOST: ${DB_HOST}
+      POSTGRES_PORT: ${DB_PORT}
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: valkey
+      REDIS_PASSWORD: ${VALKEY_PASSWORD}
+      WEBLATE_EMAIL_HOST:
+      WEBLATE_EMAIL_PORT: ${WEBLATE_EMAIL_PORT}
+      WEBLATE_EMAIL_HOST_USER:
+      WEBLATE_EMAIL_HOST_PASSWORD:
+      WEBLATE_SERVER_EMAIL:
+    volumes:
+      - data:/app/data
+      - cache:/app/cache
+    depends_on:
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      # The image's own check is content with the page that says Weblate is still starting.
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8080/healthz/ && /app/bin/health_check"]
+      timeout: 15s
+      start_period: 10m
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine
+    command: ["sh", "-c", "exec docker-entrypoint.sh valkey-server --appendonly yes --requirepass \"$$VALKEY_PASSWORD\""]
+    environment:
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD}
+      REDISCLI_AUTH: ${VALKEY_PASSWORD}
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      start_period: 30s
+
+volumes:
+  data:
+  cache:
+  valkey-data:

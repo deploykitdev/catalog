@@ -38,6 +38,7 @@ Each app is a small folder that says what it is, how it runs, and what deploykit
 | <img src="apps/uptime-kuma/logo.svg" width="28" height="28" alt=""> | [**Uptime Kuma**](apps/uptime-kuma) | Monitor sites and services, with a public status page | 256 MB | None to set up |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/vaultwarden/logo.dark.svg"><img src="apps/vaultwarden/logo.svg" width="28" height="28" alt=""></picture> | [**Vaultwarden**](apps/vaultwarden) | Password manager server for the Bitwarden apps | 256 MB | None to set up |
 | <img src="apps/vikunja/logo.svg" width="28" height="28" alt=""> | [**Vikunja**](apps/vikunja) | To-do lists and project planning for you or your team | 512 MB | Postgres |
+| <img src="apps/weblate/logo.svg" width="28" height="28" alt=""> | [**Weblate**](apps/weblate) | Translate your software as a team, straight from its Git repository | 3 GB | Postgres, Redis |
 
 Memory is what we recommend for the whole app, with its databases.
 

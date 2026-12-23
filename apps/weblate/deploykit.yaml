@@ -1,0 +1,91 @@
+manifest: 1
+
+name: Weblate
+tagline: Translate your software as a team, straight from its Git repository.
+category: developer-tools
+version: 2026.12.2.0 # renovate: image=weblate/weblate
+license: GPL-3.0-or-later
+links:
+  website: https://weblate.org
+  docs: https://docs.weblate.org
+  source: https://github.com/WeblateOrg/weblate
+
+recommended_memory: 3GB
+
+domains:
+  web:
+    service: weblate
+    port: 8080
+
+needs:
+  db:
+    postgres: 18
+    about: Accounts, projects, strings and their history
+
+variables:
+  URL:
+    from: domains.web.url
+  DOMAIN:
+    from: domains.web.host
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  VALKEY_PASSWORD:
+    generate: password
+  ADMIN_PASSWORD:
+    generate: password
+  ADMIN_EMAIL:
+    ask:
+      label: The admin's email address
+      hint: Git commits show it. Weblate won't start if another account has the same address.
+      type: email
+  REQUIRE_LOGIN:
+    ask:
+      label: Who can see your projects
+      options:
+        "1": Only people with an account
+        "0": Anyone, except for private projects
+      default: "1"
+  REGISTRATION_OPEN:
+    ask:
+      label: Who can register
+      hint: Registering needs email, which you set up below.
+      options:
+        "0": Only people you invite
+        "1": Anyone
+      default: "0"
+  WEBLATE_EMAIL_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  WEBLATE_EMAIL_PORT:
+    ask: { label: SMTP port, hint: "Weblate uses STARTTLS on 587 and 25, TLS on 465, and no encryption on others.", type: number, group: Email, default: "587" }
+  WEBLATE_EMAIL_HOST_USER:
+    ask: { label: SMTP user, group: Email, optional: true }
+  WEBLATE_EMAIL_HOST_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+  WEBLATE_SERVER_EMAIL:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+
+services:
+  weblate:
+    about: The website, the API and the work in the background
+  valkey:
+    kind: redis
+    about: Logins, a cache, and jobs that wait for their turn
+
+volumes:
+  cache: { backup: false }
+
+next:
+  - title: Log in
+    text: The username is admin. Weblate sets this password again each time it starts, so changing it there doesn't last.
+    show: [ADMIN_PASSWORD]
+    open: web
+  - title: Add your first project
+    text: Then give it a component, which is a Git repository or an uploaded file with the text to translate.
