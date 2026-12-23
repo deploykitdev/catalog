@@ -1,0 +1,71 @@
+services:
+  heyform:
+    image: heyform/community-edition:v3.0.8
+    environment:
+      APP_HOMEPAGE_URL: ${URL}
+      APP_DISABLE_REGISTRATION: ${APP_DISABLE_REGISTRATION}
+      # Without email nobody could receive the code that confirms an address.
+      VERIFY_USER_EMAIL: "false"
+      # Logins and submissions are limited per address, so read the visitor's from the proxy.
+      TRUST_PROXY: "1"
+      # The image has the fonts too, so visitors don't have to load them from Google.
+      ENABLE_GOOGLE_FONTS: "false"
+      SESSION_KEY: ${SESSION_KEY}
+      FORM_ENCRYPTION_KEY: ${FORM_ENCRYPTION_KEY}
+      INTEGRATION_ENCRYPTION_KEY: ${INTEGRATION_ENCRYPTION_KEY}
+      MONGO_URI: mongodb://mongo:27017/heyform?authSource=admin
+      MONGO_USER: heyform
+      MONGO_PASSWORD: ${MONGO_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SMTP_FROM:
+      SMTP_HOST:
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_SECURE:
+      SMTP_USER:
+      SMTP_PASSWORD:
+      # HeyForm 3.0.8 reads this the wrong way round: "true" makes it check the server's certificate.
+      SMTP_IGNORE_CERT: "true"
+    volumes:
+      - uploads:/app/packages/server/static/upload
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9157/health/ready"]
+      start_period: 2m
+
+  mongo:
+    image: mongo:8.0.40
+    # MongoDB would otherwise keep up to half of the server's memory as a cache.
+    command: ["mongod", "--quiet", "--wiredTigerCacheSizeGB", "0.25"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: heyform
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+    healthcheck:
+      # During its first start MongoDB answers on 127.0.0.1 before its user exists, so ask on the container's own address.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/$$HOSTNAME/27017"]
+      start_period: 2m
+
+  redis:
+    image: redis:8.12.2-alpine
+    command: ["sh", "-c", "exec docker-entrypoint.sh redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      start_period: 30s
+
+volumes:
+  uploads:
+  mongo-data:
+  mongo-config:
+  redis-data:

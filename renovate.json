@@ -33,6 +33,11 @@
       "matchPackageNames": ["postgres"],
       "matchUpdateTypes": ["major"],
       "enabled": false
+    },
+    {
+      "description": "MongoDB 8.0 has long support. The versions after it don't, and can't be undone",
+      "matchPackageNames": ["mongo"],
+      "allowedVersions": "<8.1"
     }
   ]
 }
