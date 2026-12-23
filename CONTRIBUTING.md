@@ -68,7 +68,7 @@ next:                           # what to do once it runs
 
 An ordinary Compose file, with less allowed in it:
 
-- **Services** take `image`, `command`, `entrypoint`, `environment`, `volumes`, `depends_on`, `healthcheck`, `restart`, `user`, `working_dir`, `init`, `read_only`, `tmpfs`, `shm_size`, `ulimits` and `stop_grace_period`. `x-` blocks and YAML anchors work.
+- **Services** take `image`, `command`, `entrypoint`, `environment`, `volumes`, `depends_on`, `healthcheck`, `restart`, `shm_size` and `ulimits`. `x-` blocks and YAML anchors work.
 - **Images** need an exact version, never `latest`, and are never built from a Dockerfile.
 - **Mounts** are the app's own volumes, `./files/…:ro` and `./templates/…:ro`. Nothing else on the server, so no Docker socket.
 - **`command`, `entrypoint` and a health check's `test`** are lists. `environment` and `depends_on` are maps.
