@@ -1,0 +1,63 @@
+manifest: 1
+
+name: Kutt
+tagline: Short links on your own domain, with visit statistics.
+category: business
+version: 3.2.7 # renovate: image=kutt/kutt
+license: MIT
+links:
+  website: https://kutt.to
+  docs: https://github.com/thedevs-network/kutt#readme
+  source: https://github.com/thedevs-network/kutt
+
+recommended_memory: 512MB
+
+domains:
+  web:
+    service: kutt
+    port: 3000
+
+variables:
+  HOST:
+    from: domains.web.host
+  JWT_SECRET:
+    generate: hex
+    bytes: 32
+  MAIL_ENABLED:
+    ask:
+      label: Send email
+      hint: Lets people reset a forgotten password. Fill in the rest too.
+      group: Email
+      optional: true
+      options:
+        "true": "On"
+  MAIL_FROM:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  MAIL_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  MAIL_PORT:
+    ask: { label: SMTP port, hint: Kutt uses 587 if this is empty., type: number, group: Email, optional: true }
+  MAIL_SECURE:
+    ask:
+      label: SMTP encryption
+      hint: Kutt uses STARTTLS if this is empty.
+      group: Email
+      optional: true
+      options:
+        "false": STARTTLS, usually port 587
+        "true": TLS, usually port 465
+  MAIL_USER:
+    ask: { label: SMTP user, group: Email, optional: true }
+  MAIL_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  kutt:
+    about: The website, the short links and the API
+
+next:
+  - title: Create the admin account
+    text: Do it right away, since whoever opens it first becomes the admin. Then log in with it.
+    open: web
+  - title: Add other people
+    text: Nobody can register by themselves. Under Admin, open Users and create an account for each person.

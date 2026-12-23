@@ -1,0 +1,41 @@
+manifest: 1
+
+name: Homarr
+tagline: A start page with links to your apps, their status and live widgets.
+category: home
+version: 2.17.1 # renovate: image=ghcr.io/homarr-labs/homarr
+license: Apache-2.0
+links:
+  website: https://homarr.dev
+  docs: https://homarr.dev/docs/getting-started
+  source: https://github.com/homarr-labs/homarr
+
+recommended_memory: 1GB
+
+domains:
+  web:
+    service: homarr
+    port: 7575
+
+variables:
+  URL:
+    from: domains.web.url
+  ADMIN_PASSWORD:
+    generate: password
+  SECRET_ENCRYPTION_KEY:
+    generate: hex
+    bytes: 32
+
+services:
+  homarr:
+    about: The website, with its database and cache
+
+next:
+  - title: Log in and set up
+    text: Your username is admin, and this is your password. Setup has usage reports switched on, so switch them off there if you don't want to send any.
+    open: web
+    show: [ADMIN_PASSWORD]
+  - title: Add your apps
+    text: Add each one under Apps, then put it on your board with the pencil at the top.
+  - title: Let others in
+    text: Create accounts or invitations under Users, or make a board public at the bottom of its settings.
