@@ -1,0 +1,19 @@
+services:
+  homarr:
+    image: ghcr.io/homarr-labs/homarr:v2.17.1
+    command: ["sh", "/start.sh"]
+    environment:
+      BASE_URL: ${URL}
+      SECRET_ENCRYPTION_KEY: ${SECRET_ENCRYPTION_KEY}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      # These need the Docker socket. Off, their pages and API are gone too.
+      ENABLE_DOCKER: "false"
+    volumes:
+      - data:/appdata
+      - ./files/start.sh:/start.sh:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7575/api/health/live"]
+      start_period: 2m
+
+volumes:
+  data:
