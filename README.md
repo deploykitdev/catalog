@@ -37,6 +37,7 @@ Each app is a small folder that says what it is, how it runs, and what deploykit
 | <img src="apps/gitea/logo.svg" width="28" height="28" alt=""> | [**Gitea**](apps/gitea) | Lightweight Git hosting with code review and CI | 512 MB | Postgres |
 | <img src="apps/glitchtip/logo.svg" width="28" height="28" alt=""> | [**GlitchTip**](apps/glitchtip) | Error tracking that works with Sentry's SDKs | 1 GB | Postgres |
 | <img src="apps/grafana/logo.svg" width="28" height="28" alt=""> | [**Grafana**](apps/grafana) | Dashboards and alerts for the metrics and logs you already collect | 2 GB | Postgres |
+| <img src="apps/grimmory/logo.svg" width="28" height="28" alt=""> | [**Grimmory**](apps/grimmory) | Your own ebook library, with a reader in the browser | 2 GB | MariaDB |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/healthchecks/logo.dark.svg"><img src="apps/healthchecks/logo.svg" width="28" height="28" alt=""></picture> | [**Healthchecks**](apps/healthchecks) | Get told when a scheduled job doesn't run | 1 GB | Postgres |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/hi-events/logo.dark.svg"><img src="apps/hi-events/logo.svg" width="28" height="28" alt=""></picture> | [**Hi.Events**](apps/hi-events) | Sell or give out tickets for your events, and check people in at the door | 1 GB | Postgres, Redis |
 | <img src="apps/homarr/logo.svg" width="28" height="28" alt=""> | [**Homarr**](apps/homarr) | A start page with links to your apps, their status and live widgets | 1 GB | None to set up |
