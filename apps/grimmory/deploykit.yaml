@@ -1,0 +1,53 @@
+manifest: 1
+
+name: Grimmory
+tagline: Your own ebook library, with a reader in the browser.
+category: media
+version: 3.7.0 # renovate: image=ghcr.io/grimmory-tools/grimmory
+license: AGPL-3.0-only
+links:
+  website: https://grimmory.org
+  docs: https://grimmory.org/docs/getting-started
+  source: https://github.com/grimmory-tools/grimmory
+
+recommended_memory: 2GB
+
+domains:
+  web:
+    service: grimmory
+    port: 6060
+
+needs:
+  db:
+    mariadb: 11.8
+    about: Accounts, book details, notes and your place in each book
+
+variables:
+  URL:
+    from: domains.web.url
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  ADMIN_PASSWORD:
+    generate: password
+
+services:
+  grimmory:
+    about: The website, the reader, and the addresses that apps and e-readers sync with
+
+next:
+  - title: Log in
+    text: The user name is admin. You can change the password under your account.
+    open: web
+    show: [ADMIN_PASSWORD]
+  - title: Upload your books
+    text: Choose the upload button at the bottom left, then the library Ebooks. It takes many files at once.
+  - title: Make more libraries, if you like
+    text: Pick the folder /books/documents or /books/comics, and turn on "Watch folders", or the books you upload won't show up.
