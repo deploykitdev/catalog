@@ -1,0 +1,52 @@
+x-environment: &environment
+  VIKUNJA_SERVICE_PUBLICURL: ${URL}
+  VIKUNJA_SERVICE_SECRET: ${SECRET}
+  VIKUNJA_SERVICE_ENABLEREGISTRATION: ${VIKUNJA_SERVICE_ENABLEREGISTRATION}
+  # Login attempts are limited per address, so read the visitor's from the proxy.
+  VIKUNJA_SERVICE_IPEXTRACTIONMETHOD: xff
+  VIKUNJA_DATABASE_TYPE: postgres
+  VIKUNJA_DATABASE_HOST: ${DB_HOST}:${DB_PORT}
+  VIKUNJA_DATABASE_DATABASE: ${DB_NAME}
+  VIKUNJA_DATABASE_USER: ${DB_USER}
+  VIKUNJA_DATABASE_PASSWORD: ${DB_PASSWORD}
+  VIKUNJA_MAILER_ENABLED:
+  VIKUNJA_MAILER_FROMEMAIL:
+  VIKUNJA_MAILER_HOST:
+  VIKUNJA_MAILER_PORT:
+  VIKUNJA_MAILER_FORCESSL:
+  VIKUNJA_MAILER_USERNAME:
+  VIKUNJA_MAILER_PASSWORD:
+
+services:
+  vikunja:
+    image: vikunja/vikunja:2.9.1
+    environment: *environment
+    volumes:
+      - files:/app/vikunja/files
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # The image has no shell or HTTP client, only Vikunja itself.
+      test: ["CMD", "/app/vikunja/vikunja", "healthcheck"]
+      start_period: 1m
+
+  # Vikunja runs as user 1000, and a new volume belongs to root.
+  permissions:
+    image: busybox:1.37.0
+    command: ["chown", "1000", "/files"]
+    volumes:
+      - files:/files
+    restart: "no"
+
+  # The health check runs migrations too, so they have to be done before it starts.
+  migrate:
+    image: vikunja/vikunja:2.9.1
+    command: ["migrate"]
+    environment: *environment
+    restart: "no"
+
+volumes:
+  files:

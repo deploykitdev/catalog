@@ -1,0 +1,90 @@
+manifest: 1
+
+name: Vikunja
+tagline: To-do lists and project planning for you or your team.
+category: productivity
+version: 2.9.1 # renovate: image=vikunja/vikunja
+license: AGPL-3.0-or-later
+links:
+  website: https://vikunja.io
+  docs: https://vikunja.io/docs
+  source: https://github.com/go-vikunja/vikunja
+
+recommended_memory: 512MB
+
+domains:
+  web:
+    service: vikunja
+    port: 3456
+
+needs:
+  db:
+    postgres: 16
+    about: Accounts, projects and tasks
+
+variables:
+  URL:
+    from: domains.web.url
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  SECRET:
+    generate: hex
+    bytes: 32
+  VIKUNJA_SERVICE_ENABLEREGISTRATION:
+    ask:
+      label: Who can register
+      hint: You need this to make your own account. Change it to nobody once everyone has theirs.
+      options:
+        "true": Anyone
+        "false": Nobody
+      default: "true"
+  VIKUNJA_MAILER_ENABLED:
+    ask:
+      label: Send email
+      hint: New accounts then have to confirm their address, so fill in the rest too.
+      group: Email
+      optional: true
+      options:
+        "true": "On"
+  VIKUNJA_MAILER_FROMEMAIL:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  VIKUNJA_MAILER_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  VIKUNJA_MAILER_PORT:
+    ask: { label: SMTP port, hint: Vikunja uses 587 if this is empty., type: number, group: Email, optional: true }
+  VIKUNJA_MAILER_FORCESSL:
+    ask:
+      label: SMTP encryption
+      hint: Vikunja uses STARTTLS if this is empty.
+      group: Email
+      optional: true
+      options:
+        "false": STARTTLS, usually port 587
+        "true": TLS, usually port 465
+  VIKUNJA_MAILER_USERNAME:
+    ask: { label: SMTP user, group: Email, optional: true }
+  VIKUNJA_MAILER_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  vikunja:
+    about: The website, the API and the calendar sync
+  permissions:
+    about: Lets Vikunja write to its folder of attachments
+  migrate:
+    about: Prepares the database
+
+next:
+  - title: Create your account
+    text: Choose "Create account" on the login page.
+    open: web
+  - title: Close registration
+    text: Once everyone has an account, change "Who can register" to nobody in the app's settings.

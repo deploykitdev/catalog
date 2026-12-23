@@ -37,6 +37,7 @@ Each app is a small folder that says what it is, how it runs, and what deploykit
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/twenty/logo.dark.svg"><img src="apps/twenty/logo.svg" width="28" height="28" alt=""></picture> | [**Twenty**](apps/twenty) | A CRM for contacts, deals and notes that you can shape to your team | 4 GB | Postgres, Redis |
 | <img src="apps/uptime-kuma/logo.svg" width="28" height="28" alt=""> | [**Uptime Kuma**](apps/uptime-kuma) | Monitor sites and services, with a public status page | 256 MB | None to set up |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/vaultwarden/logo.dark.svg"><img src="apps/vaultwarden/logo.svg" width="28" height="28" alt=""></picture> | [**Vaultwarden**](apps/vaultwarden) | Password manager server for the Bitwarden apps | 256 MB | None to set up |
+| <img src="apps/vikunja/logo.svg" width="28" height="28" alt=""> | [**Vikunja**](apps/vikunja) | To-do lists and project planning for you or your team | 512 MB | Postgres |
 
 Memory is what we recommend for the whole app, with its databases.
 
