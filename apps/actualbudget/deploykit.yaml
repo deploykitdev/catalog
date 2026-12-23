@@ -1,7 +1,7 @@
 manifest: 1
 
 name: Actual Budget
-tagline: A household budget that gives your money a job before you spend it.
+tagline: Plan your household's money by category, and see what is left to spend.
 category: finance
 version: 26.12.0 # renovate: image=actualbudget/actual-server
 license: MIT
