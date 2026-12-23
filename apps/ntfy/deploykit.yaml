@@ -1,0 +1,58 @@
+manifest: 1
+
+name: ntfy
+tagline: Send notifications to your phone or browser from any script or app.
+category: communication
+version: 2.39.0 # renovate: image=binwiederhier/ntfy
+license: Apache-2.0 OR GPL-2.0-only
+links:
+  website: https://ntfy.sh
+  docs: https://docs.ntfy.sh
+  source: https://github.com/binwiederhier/ntfy
+
+recommended_memory: 256MB
+
+domains:
+  web:
+    service: ntfy
+    port: 80
+
+variables:
+  URL:
+    from: domains.web.url
+  ADMIN_PASSWORD:
+    generate: password
+  NTFY_UPSTREAM_BASE_URL:
+    ask:
+      label: Instant notifications on iPhones
+      hint: Without this they can be hours late. For each message, ntfy.sh is sent its ID and a hash of its topic's address, never the text.
+      optional: true
+      options:
+        https://ntfy.sh: On, through ntfy.sh
+  NTFY_SMTP_SENDER_ADDR:
+    ask: { label: SMTP server and port, hint: "Such as smtp.example.com:587, with STARTTLS. ntfy only starts if the sender is filled in too.", group: Email, optional: true }
+  NTFY_SMTP_SENDER_FROM:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  NTFY_SMTP_SENDER_USER:
+    ask: { label: SMTP user, group: Email, optional: true }
+  NTFY_SMTP_SENDER_PASS:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  ntfy:
+    about: The web app, and the server your scripts and phones connect to
+
+volumes:
+  cache:
+    backup: false
+
+next:
+  - title: Log in
+    text: Your username is admin, and this is the password. You can change it under Account.
+    open: web
+    show: [ADMIN_PASSWORD]
+  - title: Subscribe to a topic
+    text: Choose "Subscribe to topic" and make up a name, such as alerts. In the phone app, choose "Use another server", enter this address, and log in with the same account.
+    open: web
+  - title: Send your first message
+    text: 'Create an access token under Account, then run this with your own token, address and topic: curl -H "Authorization: Bearer tk_…" -d "Hello" https://ntfy.example.com/alerts'
