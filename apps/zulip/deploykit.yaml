@@ -1,0 +1,97 @@
+manifest: 1
+
+name: Zulip
+tagline: Team chat that keeps every conversation in its own topic.
+category: communication
+version: 13.5 # renovate: image=ghcr.io/zulip/zulip-server
+license: Apache-2.0
+links:
+  website: https://zulip.com
+  docs: https://zulip.com/help/
+  source: https://github.com/zulip/zulip
+
+recommended_memory: 4GB
+
+domains:
+  web:
+    service: zulip
+    port: 80
+
+needs:
+  db:
+    postgres: 18
+    locale: C.UTF-8
+    about: Accounts, channels and messages
+
+variables:
+  DOMAIN:
+    from: domains.web.host
+  ADMIN_EMAIL:
+    ask:
+      label: Your email address
+      hint: You log in with it. Zulip also shows it as the address to write to for help.
+      type: email
+      once: true
+  ADMIN_PASSWORD:
+    generate: password
+  SECRET_KEY:
+    generate: hex
+    bytes: 32
+  RABBITMQ_PASSWORD:
+    generate: password
+  REDIS_PASSWORD:
+    generate: password
+  MEMCACHED_PASSWORD:
+    generate: password
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  SETTING_EMAIL_HOST:
+    ask: { label: SMTP server, hint: Nobody else can join until Zulip can send email., group: Email, optional: true }
+  SETTING_EMAIL_PORT:
+    ask: { label: SMTP port, type: number, group: Email, default: "587" }
+  SMTP_ENCRYPTION:
+    ask:
+      label: SMTP encryption
+      group: Email
+      options:
+        starttls: STARTTLS, usually port 587
+        tls: TLS, usually port 465
+        none: None
+      default: starttls
+  SETTING_EMAIL_HOST_USER:
+    ask: { label: SMTP user, group: Email, optional: true }
+  SECRETS_email_password:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+  SETTING_NOREPLY_EMAIL_ADDRESS:
+    ask: { label: Sender, hint: "Zulip uses noreply@ and its own domain if this is empty.", type: email, group: Email, optional: true }
+
+services:
+  zulip:
+    about: The website, the API and the work in the background
+  setup:
+    about: Prepares the database, and makes your organization the first time
+  rabbitmq:
+    about: Jobs that wait for their turn, such as email to send
+  redis:
+    kind: redis
+    about: Login limits and other short-lived data
+  memcached:
+    about: A cache that keeps Zulip fast
+
+next:
+  - title: Log in
+    text: Use the email address you gave and this password. You own the organization.
+    show: [ADMIN_PASSWORD]
+    open: web
+  - title: Name your organization
+    text: It is called Zulip until you change it in the organization settings. Your own name is in your profile.
+  - title: Invite your team
+    text: Set up email in the app's settings first. Everyone who joins has to confirm their address with an email.
