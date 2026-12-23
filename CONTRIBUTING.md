@@ -84,6 +84,8 @@ An ordinary Compose file, with less allowed in it:
 - In the README, say what the app does, then what a person should know before installing it, such as whether it needs email. Don't copy the project's marketing.
 - Never rename or remove a volume, a need or a generated variable of a published app. Installed apps would start with no data or the wrong password.
 
+With a coding agent, have it follow the [app-definition skill](.claude/skills/app-definition/SKILL.md), which goes from a project's docs to a tested entry.
+
 deploykit's command line tool, `deployctl`, has a command for each step. It isn't public yet, so for now we run both on your pull request for you.
 
 ```
