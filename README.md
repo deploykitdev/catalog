@@ -52,6 +52,7 @@ Each app is a small folder that says what it is, how it runs, and what deploykit
 | <img src="apps/metabase/logo.svg" width="28" height="28" alt=""> | [**Metabase**](apps/metabase) | Charts and dashboards from the databases you already have | 3 GB | Postgres |
 | <img src="apps/n8n/logo.svg" width="28" height="28" alt=""> | [**n8n**](apps/n8n) | Workflow automation you can code or click | 2 GB | Postgres |
 | <img src="apps/nextcloud/logo.svg" width="28" height="28" alt=""> | [**Nextcloud**](apps/nextcloud) | Store, sync and share your files on your own server | 2 GB | Postgres, Redis |
+| <img src="apps/nocodb/logo.svg" width="28" height="28" alt=""> | [**NocoDB**](apps/nocodb) | Databases your team can use like spreadsheets | 2 GB | Postgres |
 | <img src="apps/nodebb/logo.svg" width="28" height="28" alt=""> | [**NodeBB**](apps/nodebb) | A community forum with live replies and private chats | 2 GB | Postgres |
 | <img src="apps/ntfy/logo.svg" width="28" height="28" alt=""> | [**ntfy**](apps/ntfy) | Send notifications to your phone or browser from any script or app | 256 MB | None to set up |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/open-webui/logo.dark.svg"><img src="apps/open-webui/logo.svg" width="28" height="28" alt=""></picture> | [**Open WebUI**](apps/open-webui) | A private chat interface for the AI models you connect | 2 GB | None to set up |
