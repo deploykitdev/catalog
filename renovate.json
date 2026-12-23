@@ -24,6 +24,12 @@
       "groupName": "{{packageFileDir}}"
     },
     {
+      "description": "Nextcloud can't skip a major version, so update_from has to move by hand with each one",
+      "matchPackageNames": ["nextcloud"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
       "description": "A bundled database is upgraded by hand, since its data has to move with it",
       "matchPackageNames": ["clickhouse/clickhouse-server"],
       "enabled": false

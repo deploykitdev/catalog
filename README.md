@@ -32,6 +32,7 @@ Each app is a small folder that says what it is, how it runs, and what deploykit
 | <img src="apps/glitchtip/logo.svg" width="28" height="28" alt=""> | [**GlitchTip**](apps/glitchtip) | Error tracking that works with Sentry's SDKs | 1 GB | Postgres |
 | <img src="apps/metabase/logo.svg" width="28" height="28" alt=""> | [**Metabase**](apps/metabase) | Charts and dashboards from the databases you already have | 3 GB | Postgres |
 | <img src="apps/n8n/logo.svg" width="28" height="28" alt=""> | [**n8n**](apps/n8n) | Workflow automation you can code or click | 2 GB | Postgres |
+| <img src="apps/nextcloud/logo.svg" width="28" height="28" alt=""> | [**Nextcloud**](apps/nextcloud) | Store, sync and share your files on your own server | 2 GB | Postgres, Redis |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/open-webui/logo.dark.svg"><img src="apps/open-webui/logo.svg" width="28" height="28" alt=""></picture> | [**Open WebUI**](apps/open-webui) | A private chat interface for the AI models you connect | 2 GB | None to set up |
 | <img src="apps/plausible/logo.svg" width="28" height="28" alt=""> | [**Plausible**](apps/plausible) | Simple, privacy-friendly website analytics | 2 GB | Postgres, ClickHouse |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/twenty/logo.dark.svg"><img src="apps/twenty/logo.svg" width="28" height="28" alt=""></picture> | [**Twenty**](apps/twenty) | A CRM for contacts, deals and notes that you can shape to your team | 4 GB | Postgres, Redis |
