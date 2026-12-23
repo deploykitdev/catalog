@@ -24,17 +24,21 @@ Each app is a small folder that says what it is, how it runs, and what deploykit
 
 | | App | What it's for | Memory | Database |
 | :-: | :-- | :-- | --: | :-- |
+| <img src="apps/bento-pdf/logo.svg" width="28" height="28" alt=""> | [**BentoPDF**](apps/bento-pdf) | Merge, edit, sign and convert PDFs in your browser | 128 MB | None to set up |
 | <img src="apps/chatwoot/logo.svg" width="28" height="28" alt=""> | [**Chatwoot**](apps/chatwoot) | Customer support inbox for live chat, email and social media | 4 GB | Postgres, Redis |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/docmost/logo.dark.svg"><img src="apps/docmost/logo.svg" width="28" height="28" alt=""></picture> | [**Docmost**](apps/docmost) | A shared wiki your team edits together in real time | 2 GB | Postgres, Redis |
 | <img src="apps/docuseal/logo.svg" width="28" height="28" alt=""> | [**DocuSeal**](apps/docuseal) | Turn PDFs into forms that people fill in and sign online | 1 GB | Postgres |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/ghost/logo.dark.svg"><img src="apps/ghost/logo.svg" width="28" height="28" alt=""></picture> | [**Ghost**](apps/ghost) | Publishing and newsletters for independent writers | 1 GB | MySQL |
 | <img src="apps/gitea/logo.svg" width="28" height="28" alt=""> | [**Gitea**](apps/gitea) | Lightweight Git hosting with code review and CI | 512 MB | Postgres |
 | <img src="apps/glitchtip/logo.svg" width="28" height="28" alt=""> | [**GlitchTip**](apps/glitchtip) | Error tracking that works with Sentry's SDKs | 1 GB | Postgres |
+| <img src="apps/grafana/logo.svg" width="28" height="28" alt=""> | [**Grafana**](apps/grafana) | Dashboards and alerts for the metrics and logs you already collect | 2 GB | Postgres |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/healthchecks/logo.dark.svg"><img src="apps/healthchecks/logo.svg" width="28" height="28" alt=""></picture> | [**Healthchecks**](apps/healthchecks) | Get told when a scheduled job doesn't run | 1 GB | Postgres |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="apps/invoice-ninja/logo.dark.svg"><img src="apps/invoice-ninja/logo.svg" width="28" height="28" alt=""></picture> | [**Invoice Ninja**](apps/invoice-ninja) | Send quotes and invoices, and get paid online | 2 GB | MySQL, Redis |
 | <img src="apps/metabase/logo.svg" width="28" height="28" alt=""> | [**Metabase**](apps/metabase) | Charts and dashboards from the databases you already have | 3 GB | Postgres |
 | <img src="apps/n8n/logo.svg" width="28" height="28" alt=""> | [**n8n**](apps/n8n) | Workflow automation you can code or click | 2 GB | Postgres |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/open-webui/logo.dark.svg"><img src="apps/open-webui/logo.svg" width="28" height="28" alt=""></picture> | [**Open WebUI**](apps/open-webui) | A private chat interface for the AI models you connect | 2 GB | None to set up |
 | <img src="apps/plausible/logo.svg" width="28" height="28" alt=""> | [**Plausible**](apps/plausible) | Simple, privacy-friendly website analytics | 2 GB | Postgres, ClickHouse |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="apps/pocket-id/logo.dark.svg"><img src="apps/pocket-id/logo.svg" width="28" height="28" alt=""></picture> | [**Pocket ID**](apps/pocket-id) | One sign-in for all your apps, with passkeys instead of passwords | 256 MB | None to set up |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/twenty/logo.dark.svg"><img src="apps/twenty/logo.svg" width="28" height="28" alt=""></picture> | [**Twenty**](apps/twenty) | A CRM for contacts, deals and notes that you can shape to your team | 4 GB | Postgres, Redis |
 | <img src="apps/uptime-kuma/logo.svg" width="28" height="28" alt=""> | [**Uptime Kuma**](apps/uptime-kuma) | Monitor sites and services, with a public status page | 256 MB | None to set up |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/vaultwarden/logo.dark.svg"><img src="apps/vaultwarden/logo.svg" width="28" height="28" alt=""></picture> | [**Vaultwarden**](apps/vaultwarden) | Password manager server for the Bitwarden apps | 256 MB | None to set up |
