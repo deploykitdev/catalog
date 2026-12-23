@@ -9,6 +9,7 @@ Grimmory keeps your ebooks in one place and lets you read them in the browser, a
 
 ## Good to know
 
+- The account `admin` is made for you, with a generated password. Nobody can register: you add people under Settings, User Management.
 - The library Ebooks is ready for your first upload. Rename or delete it as you like: it doesn't come back.
 - When you make another library, turn on "Watch folders". Without it, a book you upload says "Uploaded" but doesn't show up until you rescan the library.
 - Each library needs a folder of its own, and Grimmory can't make folders. Besides Ebooks' own there are two: `/books/documents` and `/books/comics`. Don't pick a folder outside `/books`, because only the files in there are kept.
