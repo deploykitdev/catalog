@@ -1,0 +1,43 @@
+manifest: 1
+
+name: DocuSeal
+tagline: Turn PDFs into forms that people fill in and sign online.
+category: business
+version: 3.4.4 # renovate: image=docuseal/docuseal
+license: AGPL-3.0
+links:
+  website: https://www.docuseal.com
+  docs: https://www.docuseal.com/docs
+  source: https://github.com/docusealco/docuseal
+
+recommended_memory: 1GB
+
+domains:
+  web: { service: docuseal, port: 3000 }
+
+needs:
+  db: { postgres: 18, about: "Accounts, templates, signing certificates and who signed what" }
+
+variables:
+  URL: { from: domains.web.url }
+  SCHEME: { from: domains.web.scheme }
+  SECRET_KEY_BASE: { generate: hex, bytes: 64 }
+  DATABASE_URL: { from: needs.db.url }
+
+  SMTP_ADDRESS:
+    ask: { label: SMTP server, hint: "If you set this, set the sender too.", group: Email, optional: true }
+  SMTP_PORT:
+    ask: { label: SMTP port, hint: "DocuSeal uses 587 if this is empty. For 465, leave Email empty and set it up inside DocuSeal.", type: number, group: Email, optional: true }
+  SMTP_USERNAME:
+    ask: { label: SMTP user, group: Email, optional: true }
+  SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+  SMTP_FROM:
+    ask: { label: Sender, hint: The address DocuSeal sends from., type: email, group: Email, optional: true }
+
+services:
+  docuseal: { about: "The website, the signing pages and the API" }
+
+next:
+  - { title: Create your account, text: Whoever opens it first makes the admin's account. Leave App URL as it is., open: web }
+  - { title: Make a template, text: "Upload a PDF, place the fields on it, and send its link to whoever has to sign." }

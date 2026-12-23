@@ -1,0 +1,23 @@
+services:
+  docuseal:
+    image: docuseal/docuseal:3.4.4
+    # DocuSeal takes any FORCE_SSL but "false" for yes, so it is set only when the address is HTTPS.
+    command: ["sh", "-c", "if env | grep -qx SCHEME=https; then export FORCE_SSL=true; fi; exec /app/bin/bundle exec puma -C /app/config/puma.rb --dir /app"]
+    environment:
+      APP_URL: ${URL}
+      SCHEME: ${SCHEME}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      DATABASE_URL: ${DATABASE_URL}
+      SMTP_ADDRESS:
+      SMTP_PORT:
+      SMTP_USERNAME:
+      SMTP_PASSWORD:
+      SMTP_FROM:
+    volumes:
+      - data:/data/docuseal
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/up"]
+      start_period: 2m
+
+volumes:
+  data:
