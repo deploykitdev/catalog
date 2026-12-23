@@ -1,0 +1,115 @@
+manifest: 1
+
+name: Paperless-ngx
+tagline: A searchable archive for your scanned letters, bills and other papers.
+category: productivity
+version: 3.6.3 # renovate: image=ghcr.io/paperless-ngx/paperless-ngx
+license: GPL-3.0-only
+links:
+  website: https://docs.paperless-ngx.com
+  docs: https://docs.paperless-ngx.com/usage/
+  source: https://github.com/paperless-ngx/paperless-ngx
+
+recommended_memory: 2GB
+
+domains:
+  web: { service: paperless, port: 8000 }
+
+needs:
+  db: { postgres: 16, about: "Accounts, tags, rules and the text of every document" }
+
+variables:
+  URL: { from: domains.web.url }
+  DB_HOST: { from: needs.db.host }
+  DB_PORT: { from: needs.db.port }
+  DB_NAME: { from: needs.db.name }
+  DB_USER: { from: needs.db.user }
+  DB_PASSWORD: { from: needs.db.password }
+  SECRET_KEY: { generate: hex, bytes: 64 }
+  ADMIN_PASSWORD: { generate: password }
+  VALKEY_PASSWORD: { generate: password }
+  OCR_LANGUAGE:
+    ask:
+      label: Language of your documents
+      hint: Paperless reads scans in this language. A change applies to documents you add from then on.
+      options:
+        ara: Arabic
+        bul: Bulgarian
+        cat: Catalan
+        hrv: Croatian
+        ces: Czech
+        dan: Danish
+        nld: Dutch
+        eng: English
+        fin: Finnish
+        fra: French
+        deu: German
+        ell: Greek
+        heb: Hebrew
+        hun: Hungarian
+        ita: Italian
+        jpn: Japanese
+        kor: Korean
+        nor: Norwegian
+        pol: Polish
+        por: Portuguese
+        ron: Romanian
+        rus: Russian
+        slk: Slovak
+        slv: Slovenian
+        spa: Spanish
+        swe: Swedish
+        tur: Turkish
+        ukr: Ukrainian
+        vie: Vietnamese
+      default: eng
+  MORE_OCR_LANGUAGES:
+    ask:
+      label: Other languages to install
+      hint: "Codes with spaces between them, such as pol chi-sim. Then turn them on in Paperless, under Configuration."
+      default: eng
+  PAPERLESS_DATE_ORDER:
+    ask:
+      label: How dates are written in your documents
+      hint: Decides whether 03/04 is in April or in March.
+      options:
+        DMY: Day, month, year
+        MDY: Month, day, year
+        YMD: Year, month, day
+      default: DMY
+  PAPERLESS_EMAIL_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  PAPERLESS_EMAIL_PORT:
+    ask: { label: SMTP port, type: number, group: Email, default: "587" }
+  PAPERLESS_EMAIL_USE_TLS:
+    ask:
+      label: STARTTLS
+      hint: For port 587. Turn it off for port 465.
+      group: Email
+      options:
+        "true": "On"
+        "false": "Off"
+      default: "true"
+  PAPERLESS_EMAIL_USE_SSL:
+    ask:
+      label: TLS
+      hint: Turn it on for port 465.
+      group: Email
+      options:
+        "true": "On"
+        "false": "Off"
+      default: "false"
+  PAPERLESS_EMAIL_HOST_USER:
+    ask: { label: SMTP user, group: Email, optional: true }
+  PAPERLESS_EMAIL_HOST_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+  PAPERLESS_EMAIL_FROM:
+    ask: { label: Sender, hint: Paperless uses the SMTP user if this is empty., type: email, group: Email, optional: true }
+
+services:
+  paperless: { about: "The website, the API, and the text recognition that runs in the background" }
+  valkey: { kind: redis, about: "Documents that wait for their turn, and a cache" }
+
+next:
+  - { title: Sign in, text: "Your username is admin, and this is the password.", open: web, show: [ADMIN_PASSWORD] }
+  - { title: Add your first document, text: "Drop a scan or a photo of a letter on the page. After a moment you can find it by the words in it.", open: web }
