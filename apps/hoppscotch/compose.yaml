@@ -1,0 +1,35 @@
+x-environment: &environment
+  DATABASE_URL: ${DATABASE_URL}
+  DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY}
+
+services:
+  hoppscotch:
+    image: hoppscotch/hoppscotch:2026.11.1
+    command: ["sh", "/start.sh"]
+    environment:
+      <<: *environment
+      # The app, its admin page and its API share one domain: /, /admin and /backend.
+      ENABLE_SUBPATH_BASED_ACCESS: "true"
+      VITE_BASE_URL: ${URL}
+      VITE_SHORTCODE_BASE_URL: ${URL}
+      VITE_ADMIN_URL: ${URL}/admin
+      VITE_BACKEND_GQL_URL: ${URL}/backend/graphql
+      VITE_BACKEND_API_URL: ${URL}/backend/v1
+      TRUST_PROXY: "true"
+      WEBAPP_SERVER_SIGNING_SECRET: ${SIGNING_SECRET}
+    volumes:
+      - ./files/start.sh:/start.sh:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/backend/ping"]
+      start_period: 2m
+
+  migrate:
+    image: hoppscotch/hoppscotch:2026.11.1
+    command: ["pnpm", "exec", "prisma", "migrate", "deploy"]
+    environment:
+      <<: *environment
+      CHECKPOINT_DISABLE: "1"
+    restart: "no"
