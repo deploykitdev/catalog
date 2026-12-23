@@ -1,0 +1,51 @@
+manifest: 1
+
+name: NocoDB
+tagline: Databases your team can use like spreadsheets.
+category: productivity
+version: 2026.12.0 # renovate: image=nocodb/nocodb
+license: LicenseRef-Sustainable-Use
+links:
+  website: https://nocodb.com
+  docs: https://nocodb.com/docs
+  source: https://github.com/nocodb/nocodb
+
+recommended_memory: 2GB
+
+domains:
+  web: { service: nocodb, port: 8080 }
+
+needs:
+  db: { postgres: 16, about: "Accounts, settings and every table you make" }
+
+variables:
+  URL: { from: domains.web.url }
+  DATABASE_URL: { from: needs.db.url }
+  JWT_SECRET: { generate: hex, bytes: 32 }
+  CONNECTION_ENCRYPT_KEY: { generate: password }
+  NC_SMTP_FROM:
+    ask: { label: Sender, hint: "NocoDB only sends email if the server and port are filled in too.", type: email, group: Email, optional: true }
+  NC_SMTP_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  NC_SMTP_PORT:
+    ask: { label: SMTP port, hint: Usually 587., type: number, group: Email, optional: true }
+  NC_SMTP_SECURE:
+    ask:
+      label: Encryption
+      hint: NocoDB uses STARTTLS if this is empty.
+      group: Email
+      optional: true
+      options:
+        "false": STARTTLS, usually port 587
+        "true": TLS, usually port 465
+  NC_SMTP_USERNAME:
+    ask: { label: SMTP user, group: Email, optional: true }
+  NC_SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  nocodb: { about: "The website, the API and the jobs in the background" }
+
+next:
+  - { title: Create the admin's account, text: "Whoever opens it first makes it, so do this right away.", open: web }
+  - { title: Invite your team, text: "Under Admin Panel, open User Management and choose Invite User. Without email, you get a link to pass on." }
