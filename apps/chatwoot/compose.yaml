@@ -1,0 +1,86 @@
+x-chatwoot: &chatwoot
+  RAILS_ENV: production
+  NODE_ENV: production
+  INSTALLATION_ENV: docker
+  FRONTEND_URL: ${URL}
+  SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+  ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ${ENCRYPTION_PRIMARY_KEY}
+  ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: ${ENCRYPTION_DETERMINISTIC_KEY}
+  ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: ${ENCRYPTION_KEY_DERIVATION_SALT}
+  POSTGRES_HOST: ${DB_HOST}
+  POSTGRES_PORT: ${DB_PORT}
+  POSTGRES_DATABASE: ${DB_NAME}
+  POSTGRES_USERNAME: ${DB_USER}
+  POSTGRES_PASSWORD: ${DB_PASSWORD}
+  REDIS_URL: redis://redis:6379
+  REDIS_PASSWORD: ${REDIS_PASSWORD}
+  ACTIVE_STORAGE_SERVICE: local
+  RAILS_LOG_TO_STDOUT: "true"
+  DISABLE_TELEMETRY: "true"
+  MAILER_SENDER_EMAIL:
+  SMTP_DOMAIN: ${DOMAIN}
+  SMTP_ADDRESS:
+  SMTP_PORT:
+  SMTP_USERNAME:
+  SMTP_PASSWORD:
+
+services:
+  web:
+    image: chatwoot/chatwoot:v4.21.0-ce
+    entrypoint: ["docker/entrypoints/rails.sh"]
+    command: ["bundle", "exec", "rails", "s", "-p", "3000", "-b", "0.0.0.0"]
+    environment: *chatwoot
+    volumes:
+      - storage:/app/storage
+    depends_on:
+      redis:
+        condition: service_healthy
+      prepare:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/health"]
+      start_period: 3m
+
+  worker:
+    image: chatwoot/chatwoot:v4.21.0-ce
+    command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+    environment: *chatwoot
+    volumes:
+      - storage:/app/storage
+    depends_on:
+      redis:
+        condition: service_healthy
+      prepare:
+        condition: service_completed_successfully
+    healthcheck:
+      # Sidekiq puts "[0 of 10 busy]" in its name once it has started.
+      test: ["CMD", "pgrep", "-f", "sidekiq .* busy"]
+      start_period: 3m
+
+  prepare:
+    image: chatwoot/chatwoot:v4.21.0-ce
+    entrypoint: ["docker/entrypoints/rails.sh"]
+    command: ["bundle", "exec", "rails", "db:chatwoot_prepare"]
+    environment:
+      <<: *chatwoot
+      POSTGRES_STATEMENT_TIMEOUT: 600s
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: "no"
+
+  redis:
+    image: redis:8.12.2-alpine
+    command: ["sh", "-c", "exec docker-entrypoint.sh redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      start_period: 30s
+
+volumes:
+  storage:
+  redis-data:

@@ -1,0 +1,79 @@
+manifest: 1
+
+name: Chatwoot
+tagline: Customer support inbox for live chat, email and social media.
+category: business
+version: 4.21.0 # renovate: image=chatwoot/chatwoot
+license: MIT
+links:
+  website: https://www.chatwoot.com
+  docs: https://developers.chatwoot.com/self-hosted
+  source: https://github.com/chatwoot/chatwoot
+
+recommended_memory: 4GB
+
+domains:
+  web:
+    service: web
+    port: 3000
+
+needs:
+  db:
+    postgres: 16
+    extensions: [vector, pg_stat_statements]
+    about: Accounts, contacts and conversations
+
+variables:
+  URL:
+    from: domains.web.url
+  DOMAIN:
+    from: domains.web.host
+  SECRET_KEY_BASE:
+    generate: hex
+    bytes: 64
+  ENCRYPTION_PRIMARY_KEY:
+    generate: password
+  ENCRYPTION_DETERMINISTIC_KEY:
+    generate: password
+  ENCRYPTION_KEY_DERIVATION_SALT:
+    generate: password
+  REDIS_PASSWORD:
+    generate: password
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  MAILER_SENDER_EMAIL:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  SMTP_ADDRESS:
+    ask: { label: SMTP server, group: Email, optional: true }
+  SMTP_PORT:
+    ask: { label: SMTP port, hint: Chatwoot uses 587 if this is empty., type: number, group: Email, optional: true }
+  SMTP_USERNAME:
+    ask: { label: SMTP user, group: Email, optional: true }
+  SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  web:
+    about: The dashboard, the API and the chat widget
+  worker:
+    about: Sends messages and email, and does the other work in the background
+  prepare:
+    about: Sets up the database and updates it on each deploy
+  redis:
+    kind: redis
+    about: Jobs that wait for the worker, and live updates
+
+next:
+  - title: Create the admin's account
+    text: Whoever opens it first makes it, so do this right away.
+    open: web
+  - title: Add an inbox
+    text: Start with a website, and Chatwoot gives you the script that puts the chat on its pages.
