@@ -1,7 +1,7 @@
 manifest: 1
 
 name: PeerTube
-tagline: Host and stream your own videos.
+tagline: A video site of your own, with channels and live streams.
 category: media
 version: 9.0.1 # renovate: image=chocobozzz/peertube
 license: AGPL-3.0-or-later
@@ -22,6 +22,7 @@ ports:
     service: peertube
     port: 1935
     prefer: 1935
+    about: Live streams from OBS and similar programs
 
 needs:
   db:
