@@ -1,0 +1,38 @@
+manifest: 1
+
+name: Actual Budget
+tagline: A household budget that gives your money a job before you spend it.
+category: finance
+version: 26.12.0 # renovate: image=actualbudget/actual-server
+license: MIT
+links:
+  website: https://actualbudget.org
+  docs: https://actualbudget.org/docs
+  source: https://github.com/actualbudget/actual
+
+recommended_memory: 512MB
+
+domains:
+  web:
+    service: actual
+    port: 5006
+
+variables:
+  PASSWORD:
+    generate: password
+
+services:
+  actual:
+    about: The website, and the server that keeps your devices in sync
+
+next:
+  - title: Log in
+    text: There are no user names, only this one password.
+    open: web
+    show: [PASSWORD]
+  - title: Make your budget
+    text: Click "Start budgeting", or import one you have. Then choose "Add account" on the left for each bank account.
+    open: web
+  - title: Choose your own password
+    text: If you want another one, click "Server online" at the top of your budget, then "Change password".
+    open: web
