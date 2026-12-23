@@ -29,7 +29,7 @@ variables:
   EMAIL_NOREPLY:
     ask:
       label: Sender
-      hint: Fider's emails come from this address, so your SMTP server has to accept it.
+      hint: Fider's emails come from this address, so your SMTP server has to accept it. If you only use GitHub or Google, enter any address of yours.
       type: email
       group: Email
   EMAIL_SMTP_HOST:
