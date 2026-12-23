@@ -29,6 +29,11 @@
       "enabled": false
     },
     {
+      "description": "PostGIS is upgraded by hand, since its data has to move with it",
+      "matchPackageNames": ["imresamu/postgis"],
+      "enabled": false
+    },
+    {
       "description": "A new major version of Postgres can't open the data of the old one",
       "matchPackageNames": ["postgres"],
       "matchUpdateTypes": ["major"],
