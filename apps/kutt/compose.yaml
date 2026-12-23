@@ -1,0 +1,33 @@
+services:
+  kutt:
+    image: kutt/kutt:v3.2.7
+    environment:
+      DEFAULT_DOMAIN: ${HOST}
+      JWT_SECRET: ${JWT_SECRET}
+      DB_FILENAME: /var/lib/kutt/data.sqlite
+      # Spammers look for shorteners anyone can use.
+      DISALLOW_ANONYMOUS_LINKS: "true"
+      DISALLOW_REGISTRATION: "true"
+      # Login attempts are limited per address, so read the visitor's from the proxy.
+      ENABLE_RATE_LIMIT: "true"
+      TRUST_PROXY: "true"
+      CUSTOM_DOMAIN_USE_HTTPS: "true"
+      # npm starts Kutt, and would look for a newer npm each time.
+      NPM_CONFIG_UPDATE_NOTIFIER: "false"
+      MAIL_ENABLED:
+      MAIL_FROM:
+      MAIL_HOST:
+      MAIL_PORT:
+      MAIL_SECURE:
+      MAIL_USER:
+      MAIL_PASSWORD:
+    volumes:
+      - data:/var/lib/kutt
+      - custom:/kutt/custom
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/api/health"]
+      start_period: 1m
+
+volumes:
+  data:
+  custom:
