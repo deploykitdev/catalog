@@ -1,0 +1,54 @@
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.39.0
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        cd /var/lib/ntfy
+        # Browsers remember this key, so make it once. ntfy reads the file as its config.
+        [ -s webpush.yml ] || ntfy webpush keys --output-file webpush.yml
+        # ntfy only adds users to a file that exists. If there is an admin already, nothing changes.
+        touch user.db
+        ntfy user list | grep -q "(role: admin," ||
+          NTFY_PASSWORD="$$ADMIN_PASSWORD" ntfy user add --role=admin --ignore-exists admin
+        unset ADMIN_PASSWORD
+        # Only email confirmed addresses. ntfy doesn't start if this is set without a server.
+        [ -z "$$NTFY_SMTP_SENDER_ADDR" ] || export NTFY_SMTP_SENDER_VERIFY=true
+        exec ntfy serve
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      NTFY_CONFIG_FILE: /var/lib/ntfy/webpush.yml
+      NTFY_BASE_URL: ${URL}
+      # Limits count by address, so read the visitor's from the proxy.
+      NTFY_BEHIND_PROXY: "true"
+      NTFY_AUTH_FILE: /var/lib/ntfy/user.db
+      NTFY_AUTH_DEFAULT_ACCESS: deny-all
+      NTFY_ENABLE_SIGNUP: "false"
+      NTFY_ENABLE_LOGIN: "true"
+      NTFY_REQUIRE_LOGIN: "true"
+      # Lets an admin open a topic to everyone in the web app.
+      NTFY_ENABLE_RESERVATIONS: "true"
+      NTFY_CACHE_FILE: /var/cache/ntfy/messages.db
+      NTFY_CACHE_DURATION: 12h
+      NTFY_ATTACHMENT_CACHE_DIR: /var/cache/ntfy/attachments
+      NTFY_ATTACHMENT_EXPIRY_DURATION: 12h
+      NTFY_ATTACHMENT_FILE_SIZE_LIMIT: 15M
+      NTFY_ATTACHMENT_TOTAL_SIZE_LIMIT: 1G
+      NTFY_WEB_PUSH_FILE: /var/lib/ntfy/webpush.db
+      # How the browsers' push services can reach you. A web address will do.
+      NTFY_WEB_PUSH_EMAIL_ADDRESS: ${URL}
+      NTFY_UPSTREAM_BASE_URL:
+      NTFY_SMTP_SENDER_ADDR:
+      NTFY_SMTP_SENDER_FROM:
+      NTFY_SMTP_SENDER_USER:
+      NTFY_SMTP_SENDER_PASS:
+    volumes:
+      - data:/var/lib/ntfy
+      - cache:/var/cache/ntfy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/v1/health"]
+      start_period: 1m
+
+volumes:
+  data:
+  cache:
