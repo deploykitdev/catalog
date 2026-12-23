@@ -1,0 +1,67 @@
+x-environment: &environment
+  SITE_ROOT: ${URL}
+  SITE_NAME: Healthchecks
+  SECRET_KEY: ${SECRET_KEY}
+  DEBUG: "False"
+  REGISTRATION_OPEN: "False"
+  RP_ID: ${HOST}
+  DB: postgres
+  DB_HOST: ${DB_HOST}
+  DB_PORT: ${DB_PORT}
+  DB_NAME: ${DB_NAME}
+  DB_USER: ${DB_USER}
+  DB_PASSWORD: ${DB_PASSWORD}
+  INTEGRATIONS_ALLOW_PRIVATE_IPS: ${INTEGRATIONS_ALLOW_PRIVATE_IPS}
+  APPRISE_ENABLED: ${APPRISE_ENABLED}
+  DEFAULT_FROM_EMAIL:
+  EMAIL_HOST:
+  EMAIL_PORT:
+  EMAIL_USE_TLS:
+  EMAIL_USE_SSL:
+  EMAIL_HOST_USER:
+  EMAIL_HOST_PASSWORD:
+
+services:
+  # The image also runs the senders of alerts and reports.
+  healthchecks:
+    image: healthchecks/healthchecks:v5.1
+    environment: *environment
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "./fetchstatus.py"]
+      interval: 30s
+      retries: 3
+      start_period: 2m
+
+  setup:
+    image: healthchecks/healthchecks:v5.1
+    # Makes the first account once. It comes with email alerts and reports, which crash their
+    # senders if there is no SMTP server, so then it starts without them.
+    command:
+      - sh
+      - -ec
+      - |
+        ./manage.py migrate
+        ./manage.py shell -v 0 -c '
+        from os import environ
+        from django.conf import settings
+        from django.contrib.auth.models import User
+        from django.core.management import call_command
+        from django.db import transaction
+        from hc.accounts.models import Profile
+        from hc.api.models import Channel
+
+        with transaction.atomic():
+            if not User.objects.exists():
+                call_command("createsuperuser", email=environ["ADMIN_EMAIL"], password=environ["ADMIN_PASSWORD"])
+                if not settings.MAILERS:
+                    Channel.objects.all().delete()
+                    Profile.objects.update(reports="off")
+        '
+    environment:
+      <<: *environment
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    restart: "no"
