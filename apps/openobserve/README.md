@@ -25,5 +25,5 @@ OpenObserve collects what your apps and servers write down about themselves: log
 - Alerts can't go to an address inside your network, only to a public one.
 - Email is optional. Without it, alerts still reach webhooks.
 - Usage reports to its makers are off. It still downloads a table of where IP addresses are from them, and a price list of AI models from GitHub.
-- The paid edition adds single sign-on, roles, an audit log, incidents, on-call schedules, automated workflows and an AI assistant. It is a different program, free up to a daily amount of data, and not open source.
+- The Enterprise edition adds single sign-on, roles, an audit log, incidents, on-call schedules, automated workflows and an AI assistant. It is a different program, free up to a daily amount of data, and not open source.
 - Everything is in one volume, with an SQLite database.
