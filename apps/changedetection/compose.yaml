@@ -1,0 +1,23 @@
+services:
+  changedetection:
+    image: ghcr.io/dgtlmoon/changedetection.io:0.71.5
+    # The app is open to everyone until it has a password, so this sets one before it starts.
+    command: ["python", "/deploykit/start.py"]
+    environment:
+      PASSWORD: ${PASSWORD}
+      BASE_URL: ${URL}
+      # Wrong passwords are counted per address, so read the visitor's from the proxy.
+      USE_X_SETTINGS: "1"
+      USE_X_SETTINGS_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      # The check for new versions also sends an ID and the number of watched pages.
+      DISABLE_VERSION_CHECK: "true"
+      LOGGER_LEVEL: INFO
+    volumes:
+      - data:/datastore
+      - ./files/start.py:/deploykit/start.py:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/login', timeout=5)"]
+      start_period: 1m
+
+volumes:
+  data:

@@ -1,0 +1,27 @@
+manifest: 1
+
+name: BentoPDF
+tagline: Merge, edit, sign and convert PDFs in your browser.
+category: productivity
+version: 2.8.12 # renovate: image=ghcr.io/alam00000/bentopdf-simple
+license: AGPL-3.0-only
+links:
+  website: https://www.bentopdf.com
+  docs: https://www.bentopdf.com/docs/
+  source: https://github.com/alam00000/bentopdf
+
+recommended_memory: 128MB
+
+domains:
+  web:
+    service: bentopdf
+    port: 8080
+
+services:
+  bentopdf:
+    about: The website with the tools
+
+next:
+  - title: Pick a tool
+    text: There is no account to make. Anyone who has this address can use it too.
+    open: web

@@ -1,0 +1,51 @@
+services:
+  peertube:
+    image: chocobozzz/peertube:v9.0.1
+    # What is set here can't be changed in PeerTube's own settings, so it is only what those lack.
+    environment:
+      # PeerTube expects HTTPS on port 443 in front of it, and trusts a proxy on a private address.
+      PEERTUBE_WEBSERVER_HOSTNAME: ${HOST}
+      PEERTUBE_SECRET: ${SECRET}
+      PEERTUBE_ADMIN_EMAIL: ${PEERTUBE_ADMIN_EMAIL}
+      PT_INITIAL_ROOT_PASSWORD: ${ADMIN_PASSWORD}
+      PEERTUBE_DB_HOSTNAME: ${DB_HOST}
+      PEERTUBE_DB_PORT: ${DB_PORT}
+      PEERTUBE_DB_NAME: ${DB_NAME}
+      PEERTUBE_DB_USERNAME: ${DB_USER}
+      PEERTUBE_DB_PASSWORD: ${DB_PASSWORD}
+      PEERTUBE_REDIS_HOSTNAME: redis
+      PEERTUBE_REDIS_AUTH: ${REDIS_PASSWORD}
+      # Keeps the health check out of the logs.
+      PEERTUBE_LOG_PING_REQUESTS: "false"
+      PEERTUBE_SMTP_HOSTNAME:
+      PEERTUBE_SMTP_FROM:
+      PEERTUBE_SMTP_TLS:
+      PEERTUBE_SMTP_PORT:
+      PEERTUBE_SMTP_USERNAME:
+      PEERTUBE_SMTP_PASSWORD:
+    volumes:
+      - data:/data
+      - config:/config
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/api/v1/ping"]
+      start_period: 5m
+
+  redis:
+    image: redis:8.12.2-alpine
+    command: ["sh", "-c", "exec docker-entrypoint.sh redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      start_period: 30s
+
+volumes:
+  data:
+  config:
+  redis-data:
