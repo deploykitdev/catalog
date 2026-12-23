@@ -27,6 +27,7 @@ Each app is a small folder that says what it is, how it runs, and what deploykit
 | <img src="apps/chatwoot/logo.svg" width="28" height="28" alt=""> | [**Chatwoot**](apps/chatwoot) | Customer support inbox for live chat, email and social media | 4 GB | Postgres, Redis |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/docmost/logo.dark.svg"><img src="apps/docmost/logo.svg" width="28" height="28" alt=""></picture> | [**Docmost**](apps/docmost) | A shared wiki your team edits together in real time | 2 GB | Postgres, Redis |
 | <img src="apps/docuseal/logo.svg" width="28" height="28" alt=""> | [**DocuSeal**](apps/docuseal) | Turn PDFs into forms that people fill in and sign online | 1 GB | Postgres |
+| <img src="apps/fider/logo.svg" width="28" height="28" alt=""> | [**Fider**](apps/fider) | A feedback board where your customers suggest ideas and vote on them | 1 GB | Postgres |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/ghost/logo.dark.svg"><img src="apps/ghost/logo.svg" width="28" height="28" alt=""></picture> | [**Ghost**](apps/ghost) | Publishing and newsletters for independent writers | 1 GB | MySQL |
 | <img src="apps/gitea/logo.svg" width="28" height="28" alt=""> | [**Gitea**](apps/gitea) | Lightweight Git hosting with code review and CI | 512 MB | Postgres |
 | <img src="apps/glitchtip/logo.svg" width="28" height="28" alt=""> | [**GlitchTip**](apps/glitchtip) | Error tracking that works with Sentry's SDKs | 1 GB | Postgres |

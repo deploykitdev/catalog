@@ -1,0 +1,82 @@
+manifest: 1
+
+name: Fider
+tagline: A feedback board where your customers suggest ideas and vote on them.
+category: business
+version: 0.42.0 # renovate: image=getfider/fider
+license: AGPL-3.0-only
+links:
+  website: https://fider.io
+  docs: https://docs.fider.io/self-hosted/
+  source: https://github.com/getfider/fider
+
+recommended_memory: 1GB
+
+domains:
+  web: { service: fider, port: 3000 }
+
+needs:
+  db: { postgres: 17, about: "Accounts, ideas, votes, comments and uploaded images" }
+
+variables:
+  URL: { from: domains.web.url }
+  DB_HOST: { from: needs.db.host }
+  DB_PORT: { from: needs.db.port }
+  DB_NAME: { from: needs.db.name }
+  DB_USER: { from: needs.db.user }
+  DB_PASSWORD: { from: needs.db.password }
+  JWT_SECRET: { generate: hex, bytes: 64 }
+  EMAIL_NOREPLY:
+    ask:
+      label: Sender
+      hint: Fider's emails come from this address, so your SMTP server has to accept it.
+      type: email
+      group: Email
+  EMAIL_SMTP_HOST:
+    ask:
+      label: SMTP server
+      hint: Replace this example. Fider signs people in with an emailed code, so until this is a real server nobody can sign in by email, not even you.
+      group: Email
+      default: smtp.example.com
+  EMAIL_SMTP_PORT:
+    ask: { label: SMTP port, type: number, group: Email, default: "587" }
+  EMAIL_SMTP_ENABLE_IMPLICIT_TLS:
+    ask:
+      label: SMTP encryption
+      group: Email
+      options:
+        "false": STARTTLS, usually port 587
+        "true": TLS, usually port 465
+      default: "false"
+  EMAIL_SMTP_USERNAME:
+    ask: { label: SMTP user, group: Email, optional: true }
+  EMAIL_SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+  OAUTH_GITHUB_CLIENTID:
+    ask:
+      label: GitHub client ID
+      hint: From an OAuth app you make on GitHub. Its callback URL is Fider's address followed by /oauth/github/callback.
+      group: Sign in without email
+      optional: true
+  OAUTH_GITHUB_SECRET:
+    ask: { label: GitHub client secret, type: password, group: Sign in without email, optional: true }
+  OAUTH_GOOGLE_CLIENTID:
+    ask:
+      label: Google client ID
+      hint: From an OAuth client you make in Google Cloud. Its redirect URI is Fider's address followed by /oauth/google/callback.
+      group: Sign in without email
+      optional: true
+  OAUTH_GOOGLE_SECRET:
+    ask: { label: Google client secret, type: password, group: Sign in without email, optional: true }
+
+services:
+  fider: { about: "The website, its API and the emails it sends" }
+
+next:
+  - title: Check that you can sign in
+    text: You need a real SMTP server in the settings, or a GitHub or Google client. Without one of them, stop here and add it, because nobody can sign in.
+  - title: Create your site
+    text: Do it right away, since whoever does this first becomes the administrator. Check your address before you confirm, as you can't correct it afterwards.
+    open: web
+  - title: Open the link in the email
+    text: That makes your account and opens the site. If no email comes, correct the settings and press "Resend verification email". You skip this step with GitHub or Google.
