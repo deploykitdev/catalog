@@ -1,0 +1,44 @@
+manifest: 1
+
+name: FreshRSS
+tagline: Follow news sites and blogs in one feed reader.
+category: productivity
+version: 1.31.0 # renovate: image=freshrss/freshrss
+license: AGPL-3.0
+links:
+  website: https://freshrss.org
+  docs: https://freshrss.github.io/FreshRSS
+  source: https://github.com/FreshRSS/FreshRSS
+
+recommended_memory: 256MB
+
+domains:
+  web:
+    service: freshrss
+    port: 80
+
+variables:
+  URL:
+    from: domains.web.url
+  ADMIN_PASSWORD:
+    generate: password
+  API_PASSWORD:
+    generate: password
+
+services:
+  freshrss:
+    about: The website, the API for phone apps, and the regular fetching of feeds
+  setup:
+    about: Installs FreshRSS with your account, and tells it its address
+
+next:
+  - title: Log in
+    text: Your username is admin, and this is your password.
+    open: web
+    show: [ADMIN_PASSWORD]
+  - title: Connect a phone app
+    text: In an app that supports FreshRSS or the Google Reader API, enter this address with /api/greader.php added, the username admin, and this second password.
+    show: [API_PASSWORD]
+  - title: Add other people
+    text: Nobody can register by themselves. Make their accounts under Manage users in the settings.
+    open: web

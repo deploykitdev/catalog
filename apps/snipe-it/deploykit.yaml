@@ -1,0 +1,95 @@
+manifest: 1
+
+name: Snipe-IT
+tagline: Keep track of which laptop, license or phone is with whom.
+category: business
+version: 8.8.7 # renovate: image=snipe/snipe-it
+license: AGPL-3.0-or-later
+links:
+  website: https://snipeitapp.com
+  docs: https://snipe-it.readme.io/docs
+  source: https://github.com/grokability/snipe-it
+
+recommended_memory: 1GB
+
+domains:
+  web:
+    service: snipe-it
+    port: 80
+
+needs:
+  db:
+    mariadb: 11.8
+    about: Assets, people and the history of every item
+
+variables:
+  URL:
+    from: domains.web.url
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  APP_KEY:
+    generate: base64
+    bytes: 32
+  ADMIN_PASSWORD:
+    generate: password
+  ADMIN_EMAIL:
+    ask:
+      label: Your email address
+      hint: For the admin's account, which is made for you.
+      type: email
+      once: true
+  APP_TIMEZONE:
+    ask:
+      label: Time zone
+      hint: A name such as Europe/Lisbon. Snipe-IT won't start with one that doesn't exist.
+      default: UTC
+  MAIL_MAILER:
+    ask:
+      label: Send email
+      hint: Fill in the rest too when you turn this on.
+      group: Email
+      options:
+        array: "Off"
+        smtp: "On"
+      default: array
+  MAIL_FROM_ADDR:
+    ask:
+      label: Sender
+      hint: An address your SMTP server may send from.
+      type: email
+      group: Email
+      default: snipe-it@localhost
+  MAIL_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  MAIL_PORT:
+    ask: { label: SMTP port, hint: "587 for STARTTLS, 465 for TLS.", type: number, group: Email, default: 587 }
+  MAIL_USERNAME:
+    ask: { label: SMTP user, group: Email, optional: true }
+  MAIL_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  snipe-it:
+    about: The website, the API and the scheduled tasks
+  setup:
+    about: Prepares the database and makes the admin's account
+
+volumes:
+  backups:
+    backup: false
+
+next:
+  - title: Log in
+    text: The username is admin, and this is the password. Change it under your name, at the top right.
+    open: web
+    show: [ADMIN_PASSWORD]
+  - title: Make it yours
+    text: The site's name, language, currency and the numbering of asset tags are under Settings.

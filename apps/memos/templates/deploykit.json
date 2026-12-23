@@ -1,0 +1,23 @@
+{
+  "users": [
+    { "name": "users/admin", "username": "admin", "role": "ADMIN", "password": "${ADMIN_PASSWORD}" }
+  ],
+  "instanceSettings": [
+    { "name": "instance/settings/ACCESS", "accessSetting": { "accessMode": "${ACCESS_MODE}" } },
+    { "name": "instance/settings/GENERAL", "generalSetting": { "disallowUserRegistration": ${REGISTRATION_CLOSED} } }
+  ],
+  "lifecycle": [
+    {
+      "resource": "instance/settings/GENERAL",
+      "ignoreChanges": [
+        "generalSetting.customProfile",
+        "generalSetting.disallowPasswordAuth",
+        "generalSetting.disallowChangeUsername",
+        "generalSetting.disallowChangeNickname",
+        "generalSetting.weekStartDayOffset",
+        "generalSetting.additionalStyle",
+        "generalSetting.additionalScript"
+      ]
+    }
+  ]
+}
