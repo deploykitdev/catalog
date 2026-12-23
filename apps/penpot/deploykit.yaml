@@ -1,0 +1,99 @@
+manifest: 1
+
+name: Penpot
+tagline: Design interfaces and prototypes with your team, in the browser.
+category: productivity
+version: 2.20.0 # renovate: image=penpotapp/backend
+license: MPL-2.0
+links:
+  website: https://penpot.app
+  docs: https://help.penpot.app
+  source: https://github.com/penpot/penpot
+
+recommended_memory: 4GB
+
+domains:
+  web:
+    service: frontend
+    port: 8080
+
+needs:
+  db:
+    postgres: 16
+    about: Accounts, teams and design files
+
+variables:
+  URL:
+    from: domains.web.url
+  ACCOUNT_EMAIL:
+    ask:
+      label: Your email address
+      hint: The first account is made with it. Later you can change it in Penpot itself.
+      type: email
+      once: true
+  ACCOUNT_PASSWORD:
+    generate: password
+  SECRET_KEY:
+    generate: base64
+    bytes: 64
+  EXPORTER_KEY:
+    generate: password
+  VALKEY_PASSWORD:
+    generate: password
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  EMAIL_FLAG:
+    ask:
+      label: Send email
+      hint: Fill in the rest too when you turn it on.
+      group: Email
+      options:
+        disable-smtp: "Off"
+        enable-smtp: "On"
+      default: disable-smtp
+  PENPOT_SMTP_DEFAULT_FROM:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  PENPOT_SMTP_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  PENPOT_SMTP_PORT:
+    ask: { label: SMTP port, type: number, group: Email, default: 587 }
+  PENPOT_SMTP_SSL:
+    ask:
+      label: SMTP encryption
+      hint: Penpot uses STARTTLS if this is empty.
+      group: Email
+      optional: true
+      options:
+        "false": STARTTLS, usually port 587
+        "true": TLS, usually port 465
+  PENPOT_SMTP_USERNAME:
+    ask: { label: SMTP user, group: Email, optional: true }
+  PENPOT_SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  frontend:
+    about: The editor, and the images in your designs
+  backend:
+    about: The API, live collaboration and background work
+  exporter:
+    about: Exports designs to images and PDF when the browser can't do it itself
+  valkey:
+    kind: redis
+    about: Live updates between the people in a file
+
+next:
+  - title: Log in
+    text: Use the email address you gave and this password. You can change both in your profile.
+    open: web
+    show: [ACCOUNT_PASSWORD]
+  - title: Invite your team
+    text: Make a team and invite people on its Invitations page. Without email, copy the link of each invitation and send it yourself.

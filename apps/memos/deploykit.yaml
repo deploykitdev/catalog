@@ -1,0 +1,45 @@
+manifest: 1
+
+name: Memos
+tagline: Quick private notes in a timeline, with tags, checklists and images.
+category: productivity
+version: 26.11.3 # renovate: image=neosmemo/memos
+license: MIT
+links:
+  website: https://usememos.com
+  docs: https://usememos.com/docs
+  source: https://github.com/usememos/memos
+
+recommended_memory: 512MB
+
+domains:
+  web: { service: memos, port: 5230 }
+
+variables:
+  URL: { from: domains.web.url }
+  ADMIN_PASSWORD: { generate: password }
+  REGISTRATION_CLOSED:
+    ask:
+      label: Who can register
+      hint: You can always add people yourself, in the settings of Memos.
+      options:
+        "true": Nobody
+        "false": Anyone
+      default: "true"
+  ACCESS_MODE:
+    ask:
+      label: Who can read notes marked public
+      hint: Links you share to a single note work either way.
+      options:
+        INSTANCE_ACCESS_MODE_PRIVATE: People with an account
+        INSTANCE_ACCESS_MODE_PUBLIC: Everyone
+      default: INSTANCE_ACCESS_MODE_PRIVATE
+
+services:
+  memos: { about: "The website, the API and the notes" }
+
+next:
+  - title: Sign in
+    text: Your username is admin, and this is your password. You can change it under Settings, My Account.
+    open: web
+    show: [ADMIN_PASSWORD]

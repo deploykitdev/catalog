@@ -1,0 +1,129 @@
+manifest: 1
+
+name: Hi.Events
+tagline: Sell or give out tickets for your events, and check people in at the door.
+category: business
+version: 2.2.0 # renovate: image=daveearley/hi.events-all-in-one
+license: AGPL-3.0-only
+links:
+  website: https://hi.events
+  docs: https://hi.events/docs
+  source: https://github.com/HiEventsDev/Hi.Events
+
+recommended_memory: 1GB
+
+domains:
+  web:
+    service: hi-events
+    port: 80
+
+needs:
+  db:
+    postgres: 17
+    about: Accounts, events, orders and tickets
+
+variables:
+  URL:
+    from: domains.web.url
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  REDIS_PASSWORD:
+    generate: password
+  APP_KEY:
+    generate: base64
+    bytes: 32
+  JWT_SECRET:
+    generate: hex
+    bytes: 32
+  ADMIN_PASSWORD:
+    generate: password
+  ADMIN_EMAIL:
+    ask:
+      label: Your email address
+      hint: You log in with it. Your account is made for you.
+      type: email
+      once: true
+  APP_DISABLE_REGISTRATION:
+    ask:
+      label: Who can register
+      hint: Everyone who registers gets an account of their own, and can publish events on your domain.
+      options:
+        "true": Nobody
+        "false": Anyone
+      default: "true"
+  VITE_TOS_URL:
+    ask:
+      label: Your terms of service
+      hint: The address of the page. If this is empty, your event pages link to the terms of Hi.Events itself.
+      group: Legal pages
+      optional: true
+  VITE_PRIVACY_URL:
+    ask:
+      label: Your privacy policy
+      hint: The address of the page. If this is empty, your event pages link to the policy of Hi.Events itself.
+      group: Legal pages
+      optional: true
+  STRIPE_PUBLIC_KEY:
+    ask:
+      label: Publishable key
+      hint: You only need Stripe to take payments online. It starts with pk_.
+      group: Stripe
+      optional: true
+  STRIPE_SECRET_KEY:
+    ask: { label: Secret key, hint: It starts with sk_., type: password, group: Stripe, optional: true }
+  STRIPE_WEBHOOK_SECRET:
+    ask:
+      label: Webhook secret
+      hint: "It starts with whsec_. Make the webhook in Stripe, for your address with /api/public/webhooks/stripe after it."
+      type: password
+      group: Stripe
+      optional: true
+  MAIL_MAILER:
+    ask:
+      label: Send email
+      hint: Fill in the rest too when you turn this on.
+      group: Email
+      options:
+        array: "Off"
+        smtp: "On"
+      default: array
+  MAIL_FROM_ADDRESS:
+    ask:
+      label: Sender
+      hint: An address your SMTP server may send from.
+      type: email
+      group: Email
+      default: hi-events@localhost
+  MAIL_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  MAIL_PORT:
+    ask: { label: SMTP port, hint: "587 for STARTTLS, 465 for TLS.", type: number, group: Email, default: 587 }
+  MAIL_USERNAME:
+    ask: { label: SMTP user, group: Email, optional: true }
+  MAIL_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  hi-events:
+    about: The website, the API and the background jobs
+  setup:
+    about: Prepares the database and makes your account
+  redis:
+    kind: redis
+    about: Emails and other jobs that wait to be done
+
+next:
+  - title: Log in
+    text: Use the email address you gave, and this password. You can change it under Settings.
+    open: web
+    show: [ADMIN_PASSWORD]
+  - title: Publish an event
+    text: Name yourself as the organizer, make an event, add a ticket and publish it. For paid tickets without Stripe, turn on offline payments in the event's settings.
