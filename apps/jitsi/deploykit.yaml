@@ -1,0 +1,61 @@
+manifest: 1
+
+name: Jitsi Meet
+tagline: Video meetings in the browser, which guests join with a link.
+category: communication
+version: stable-11653 # renovate: image=ghcr.io/jitsi/web
+license: Apache-2.0
+links:
+  website: https://jitsi.org
+  docs: https://jitsi.github.io/handbook/
+  source: https://github.com/jitsi/jitsi-meet
+
+recommended_memory: 4GB
+
+domains:
+  web:
+    service: web
+    port: 8000
+
+ports:
+  media:
+    service: jvb
+    port: 10000
+    protocol: udp
+    fixed: true
+    about: Video and sound
+
+variables:
+  URL:
+    from: domains.web.url
+  HOST_PASSWORD:
+    generate: password
+  JICOFO_PASSWORD:
+    generate: password
+  JVB_PASSWORD:
+    generate: password
+  JVB_ADVERTISE_IPS:
+    ask:
+      label: Server's IP address
+      hint: Leave this empty and Jitsi finds the public address itself. Fill it in if meetings connect without picture or sound.
+      optional: true
+
+services:
+  web:
+    about: The website
+  prosody:
+    about: Passes messages between everyone in a meeting, and holds the account that starts them
+  jicofo:
+    about: Sets up each meeting
+  jvb:
+    about: Sends everyone's video and sound to the others
+
+next:
+  - title: Let video through
+    text: If your server is behind a firewall, open port 10000 for UDP. Without it people join and see nobody.
+  - title: Start a meeting
+    text: Name a meeting and join it, then choose to log in. The user is "host", with this password.
+    open: web
+    show: [HOST_PASSWORD]
+  - title: Invite people
+    text: Send them the meeting's address. They need no account, and get in once you have started it.

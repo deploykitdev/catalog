@@ -25,13 +25,39 @@
     },
     {
       "description": "A bundled database is upgraded by hand, since its data has to move with it",
-      "matchPackageNames": ["clickhouse/clickhouse-server"],
+      "matchPackageNames": ["clickhouse/clickhouse-server", "ghcr.io/immich-app/postgres"],
       "enabled": false
     },
     {
       "description": "A new major version of Postgres can't open the data of the old one",
       "matchPackageNames": ["postgres"],
       "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Nextcloud can't skip a major version, so update_from has to move by hand with each one",
+      "matchPackageNames": ["nextcloud"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Jitsi numbers its images stable-11653, which isn't a version Renovate knows",
+      "matchPackageNames": ["ghcr.io/jitsi/**"],
+      "versioning": "regex:^stable-(?<minor>\\d+)(?:-(?<patch>\\d+))?$"
+    },
+    {
+      "description": "Meilisearch follows the version in Karakeep's own Compose file, since its data can't go back",
+      "matchPackageNames": ["getmeili/meilisearch"],
+      "enabled": false
+    },
+    {
+      "description": "Chrome's tags end in a revision, such as 159.0.8154.112-r1",
+      "matchPackageNames": ["ghcr.io/karakeep-app/karakeep-chrome"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-r(?<revision>\\d+)$"
+    },
+    {
+      "description": "PostGIS is upgraded by hand, since its data has to move with it",
+      "matchPackageNames": ["imresamu/postgis"],
       "enabled": false
     }
   ]

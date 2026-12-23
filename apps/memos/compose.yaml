@@ -1,0 +1,14 @@
+services:
+  memos:
+    image: neosmemo/memos:26.11.3
+    environment:
+      MEMOS_INSTANCE_URL: ${URL}
+    volumes:
+      - data:/var/opt/memos
+      - ./templates/deploykit.json:/etc/memos/config/deploykit.json:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5230/healthz"]
+      start_period: 1m
+
+volumes:
+  data:
