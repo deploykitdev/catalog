@@ -1,0 +1,28 @@
+services:
+  kimai:
+    image: kimai/kimai2:2.77.0
+    environment:
+      # Kimai has to be told the database's version. Change it together with the one under "needs".
+      DATABASE_URL: mysql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?charset=utf8mb4&serverVersion=8.4.0
+      APP_SECRET: ${APP_SECRET}
+      # Kimai adds the anchors and escapes the dots. The health check uses 127.0.0.1.
+      TRUSTED_HOSTS: 127.0.0.1|${HOST}
+      # Without this, logins and links go to http and every visitor has the proxy's address.
+      TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7
+      DEFAULT_URI: ${URL}
+      ADMINMAIL: ${ADMIN_EMAIL}
+      ADMINPASS: ${ADMIN_PASSWORD}
+      MAILER_URL:
+      MAILER_FROM:
+    volumes:
+      - data:/opt/kimai/var/data
+      - invoice-templates:/opt/kimai/var/invoices
+      - plugins:/opt/kimai/var/plugins
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8001/en/login"]
+      start_period: 3m
+
+volumes:
+  data:
+  invoice-templates:
+  plugins:

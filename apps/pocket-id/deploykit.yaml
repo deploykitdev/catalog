@@ -1,0 +1,74 @@
+manifest: 1
+
+name: Pocket ID
+tagline: One sign-in for all your apps, with passkeys instead of passwords.
+category: security
+version: 3.3.0 # renovate: image=ghcr.io/pocket-id/pocket-id
+license: BSD-2-Clause
+links:
+  website: https://pocket-id.org
+  docs: https://pocket-id.org/docs
+  source: https://github.com/pocket-id/pocket-id
+
+recommended_memory: 256MB
+
+domains:
+  web:
+    service: pocket-id
+    port: 1411
+
+variables:
+  URL:
+    from: domains.web.url
+  ENCRYPTION_KEY:
+    generate: base64
+    bytes: 32
+  STATIC_API_KEY:
+    ask:
+      label: Recovery key
+      hint: Leave this empty. It is for getting back in when no admin can sign in, and needs at least 16 characters. Whoever has it controls Pocket ID, so empty it afterwards.
+      type: password
+      group: Recovery
+      optional: true
+  SMTP_ENABLED:
+    ask:
+      label: Send email
+      hint: Needs the server and the sender too.
+      group: Email
+      optional: true
+      options:
+        "true": "On"
+  SMTP_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  SMTP_FROM:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  SMTP_TLS:
+    ask:
+      label: SMTP encryption
+      hint: Needed if you set a user, since Pocket ID never sends the password unencrypted.
+      group: Email
+      optional: true
+      options:
+        starttls: STARTTLS, usually port 587
+        tls: TLS, usually port 465
+  SMTP_PORT:
+    ask: { label: SMTP port, type: number, group: Email, optional: true }
+  SMTP_USER:
+    ask: { label: SMTP user, group: Email, optional: true }
+  SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  pocket-id:
+    about: The sign-in page, the admin pages and the API your apps use
+
+next:
+  - title: Create the admin account
+    text: Do this right away, since whoever opens it first becomes the admin. Add your passkey in the same visit.
+    open: web
+  - title: Add a second passkey
+    text: Under My account, Passkeys, add one from another device or a security key. There is no password to fall back on.
+    open: web
+  - title: Connect an app
+    text: Add it under Administration, Clients, and choose who can sign in under its Access tab. Then copy its client ID, client secret and issuer into the app's OpenID Connect settings.
+    open: web
