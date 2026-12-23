@@ -8,7 +8,7 @@ apps/my-app/
   compose.yaml      how it runs
   README.md         the text on its page
   logo.svg          and logo.dark.svg if the first is hard to see on dark
-  files/            config files it mounts, as they are
+  files/            config files it mounts, as they are but never executable
   templates/        config files it mounts, with each ${NAME} filled in
 ```
 
@@ -68,7 +68,7 @@ next:                           # what to do once it runs
 
 An ordinary Compose file, with less allowed in it:
 
-- **Services** take `image`, `command`, `entrypoint`, `environment`, `volumes`, `depends_on`, `healthcheck`, `restart`, `shm_size` and `ulimits`. `x-` blocks and YAML anchors work.
+- **Services** take `image`, `command`, `entrypoint`, `environment`, `volumes`, `depends_on`, `healthcheck`, `restart` and `shm_size`. `x-` blocks and YAML anchors work.
 - **Images** need an exact version, never `latest`, and are never built from a Dockerfile.
 - **Mounts** are the app's own volumes, `./files/…:ro` and `./templates/…:ro`. Nothing else on the server, so no Docker socket.
 - **`command`, `entrypoint` and a health check's `test`** are lists. `environment` and `depends_on` are maps.
