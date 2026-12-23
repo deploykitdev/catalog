@@ -1,0 +1,81 @@
+manifest: 1
+
+name: Metabase
+tagline: Charts and dashboards from the databases you already have.
+category: analytics
+version: 0.66.3.1 # renovate: image=metabase/metabase
+license: AGPL-3.0
+links:
+  website: https://www.metabase.com
+  docs: https://www.metabase.com/docs/latest/
+  source: https://github.com/metabase/metabase
+
+recommended_memory: 3GB
+
+domains:
+  web:
+    service: metabase
+    port: 3000
+
+needs:
+  db:
+    postgres: 16
+    about: Accounts, questions, dashboards and settings
+
+variables:
+  URL:
+    from: domains.web.url
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  ENCRYPTION_KEY:
+    generate: base64
+    bytes: 32
+  SESSION_KEY:
+    generate: password
+  JAVA_OPTS:
+    ask:
+      label: Memory for Metabase
+      hint: More helps with many people or large results. The server needs about 1 GB on top of this.
+      options:
+        "-Xmx1g": 1 GB
+        "-Xmx2g": 2 GB
+        "-Xmx4g": 4 GB
+      default: "-Xmx1g"
+  MB_EMAIL_FROM_ADDRESS:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  MB_EMAIL_SMTP_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  MB_EMAIL_SMTP_PORT:
+    ask: { label: SMTP port, hint: Usually 587 with STARTTLS or 465 with SSL., type: number, group: Email, optional: true }
+  MB_EMAIL_SMTP_SECURITY:
+    ask:
+      label: SMTP security
+      group: Email
+      optional: true
+      options:
+        starttls: STARTTLS
+        ssl: SSL
+        none: None
+  MB_EMAIL_SMTP_USERNAME:
+    ask: { label: SMTP user, group: Email, optional: true }
+  MB_EMAIL_SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  metabase:
+    about: The website, and the queries it runs on your databases
+
+next:
+  - title: Create the first account
+    text: Whoever opens it first makes the admin's account, so do this right away.
+    open: web
+  - title: Connect your database
+    text: Metabase asks for it during the setup. Use a database user that can only read.

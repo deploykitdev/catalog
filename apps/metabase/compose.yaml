@@ -1,0 +1,24 @@
+services:
+  metabase:
+    image: metabase/metabase:v0.66.3.1
+    environment:
+      MB_SITE_URL: ${URL}
+      MB_DB_TYPE: postgres
+      MB_DB_HOST: ${DB_HOST}
+      MB_DB_PORT: ${DB_PORT}
+      MB_DB_DBNAME: ${DB_NAME}
+      MB_DB_USER: ${DB_USER}
+      MB_DB_PASS: ${DB_PASSWORD}
+      MB_ENCRYPTION_SECRET_KEY: ${ENCRYPTION_KEY}
+      MB_SESSION_SECRET_KEY: ${SESSION_KEY}
+      # Without this, Java takes up to a quarter of the server's memory, however small or large that is.
+      JAVA_OPTS: ${JAVA_OPTS}
+      MB_EMAIL_FROM_ADDRESS:
+      MB_EMAIL_SMTP_HOST:
+      MB_EMAIL_SMTP_PORT:
+      MB_EMAIL_SMTP_SECURITY:
+      MB_EMAIL_SMTP_USERNAME:
+      MB_EMAIL_SMTP_PASSWORD:
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:3000/api/health"]
+      start_period: 5m
