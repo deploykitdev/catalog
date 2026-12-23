@@ -1,0 +1,40 @@
+manifest: 1
+
+name: changedetection.io
+tagline: Get told when a web page changes.
+category: monitoring
+version: 0.71.5 # renovate: image=ghcr.io/dgtlmoon/changedetection.io
+license: Apache-2.0
+links:
+  website: https://changedetection.io
+  docs: https://github.com/dgtlmoon/changedetection.io/wiki
+  source: https://github.com/dgtlmoon/changedetection.io
+
+recommended_memory: 1GB
+
+domains:
+  web:
+    service: changedetection
+    port: 5000
+
+variables:
+  URL:
+    from: domains.web.url
+  PASSWORD:
+    generate: password
+
+services:
+  changedetection:
+    about: The website, and the checks of the pages you watch
+
+next:
+  - title: Log in
+    text: There are no user names, only this one password.
+    open: web
+    show: [PASSWORD]
+  - title: Watch a page
+    text: Paste its address at the top of the list. A page is checked every three hours unless you choose another time.
+    open: web
+  - title: Choose where to be told
+    text: Open Notifications in the menu on the left and add an email, chat or webhook address. Until then, changes only show in the list.
+    open: web

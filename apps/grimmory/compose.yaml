@@ -1,0 +1,31 @@
+services:
+  grimmory:
+    image: ghcr.io/grimmory-tools/grimmory:v3.7.0
+    # Without an account, the first visitor makes the admin's. This makes it before the site can be reached,
+    # and a first library too.
+    command: ["sh", "/deploykit/start.sh"]
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      DATABASE_HOST: ${DB_HOST}
+      DATABASE_PORT: ${DB_PORT}
+      DATABASE_NAME: ${DB_NAME}
+      DATABASE_USERNAME: ${DB_USER}
+      DATABASE_PASSWORD: ${DB_PASSWORD}
+      # Left out, scripts on any other website may call the API.
+      ALLOWED_ORIGINS: ${URL}
+      # Left out, Java takes up to 60% of the whole server's memory.
+      JDK_JAVA_OPTIONS: -Xms128m -Xmx1g
+    volumes:
+      - data:/app/data
+      - books:/books
+      - bookdrop:/bookdrop
+      - ./files/start.sh:/deploykit/start.sh:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6060/api/v1/healthcheck"]
+      # The first start runs Grimmory twice, and prepares the database.
+      start_period: 5m
+
+volumes:
+  data:
+  books:
+  bookdrop:
