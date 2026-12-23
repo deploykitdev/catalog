@@ -24,6 +24,11 @@
       "groupName": "{{packageFileDir}}"
     },
     {
+      "description": "Jitsi numbers its images stable-11653, which isn't a version Renovate knows",
+      "matchPackageNames": ["ghcr.io/jitsi/**"],
+      "versioning": "regex:^stable-(?<minor>\\d+)(?:-(?<patch>\\d+))?$"
+    },
+    {
       "description": "A bundled database is upgraded by hand, since its data has to move with it",
       "matchPackageNames": ["clickhouse/clickhouse-server"],
       "enabled": false

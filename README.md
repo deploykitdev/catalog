@@ -30,6 +30,7 @@ Each app is a small folder that says what it is, how it runs, and what deploykit
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/ghost/logo.dark.svg"><img src="apps/ghost/logo.svg" width="28" height="28" alt=""></picture> | [**Ghost**](apps/ghost) | Publishing and newsletters for independent writers | 1 GB | MySQL |
 | <img src="apps/gitea/logo.svg" width="28" height="28" alt=""> | [**Gitea**](apps/gitea) | Lightweight Git hosting with code review and CI | 512 MB | Postgres |
 | <img src="apps/glitchtip/logo.svg" width="28" height="28" alt=""> | [**GlitchTip**](apps/glitchtip) | Error tracking that works with Sentry's SDKs | 1 GB | Postgres |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="apps/jitsi/logo.dark.svg"><img src="apps/jitsi/logo.svg" width="28" height="28" alt=""></picture> | [**Jitsi Meet**](apps/jitsi) | Video meetings in the browser, which guests join with a link | 4 GB | None to set up |
 | <img src="apps/metabase/logo.svg" width="28" height="28" alt=""> | [**Metabase**](apps/metabase) | Charts and dashboards from the databases you already have | 3 GB | Postgres |
 | <img src="apps/n8n/logo.svg" width="28" height="28" alt=""> | [**n8n**](apps/n8n) | Workflow automation you can code or click | 2 GB | Postgres |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/open-webui/logo.dark.svg"><img src="apps/open-webui/logo.svg" width="28" height="28" alt=""></picture> | [**Open WebUI**](apps/open-webui) | A private chat interface for the AI models you connect | 2 GB | None to set up |
