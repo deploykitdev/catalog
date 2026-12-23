@@ -1,0 +1,56 @@
+services:
+  nodebb:
+    image: ghcr.io/nodebb/nodebb:4.17.1
+    environment:
+      # Builds the pages at every start, so an interrupted build repairs itself.
+      START_BUILD: "true"
+      # npm runs at every start. Without these it sends the list of packages to its makers.
+      npm_config_audit: "false"
+      npm_config_fund: "false"
+      npm_config_update_notifier: "false"
+    volumes:
+      # Holds the list of plugins that were installed on the admin page.
+      - config:/opt/config
+      - ./templates/config.json:/opt/config/config.json:ro
+      - uploads:/usr/src/app/public/uploads
+      # The image makes unnamed volumes for these. With a name, a deploy can't leave them behind.
+      - packages:/usr/src/app/node_modules
+      - build:/usr/src/app/build
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      # The image has no HTTP client, only Node.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4567/ping').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      start_period: 10m
+
+  # Creates a new forum, and prepares an existing one for its update.
+  setup:
+    image: ghcr.io/nodebb/nodebb:4.17.1
+    entrypoint: ["tini", "--", "node", "/setup.js"]
+    environment:
+      NODEBB_URL: ${URL}
+      NODEBB_ADMIN_USERNAME: admin
+      NODEBB_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      NODEBB_ADMIN_EMAIL: ${ADMIN_EMAIL}
+      NODEBB_DB: postgres
+      NODEBB_DB_HOST: ${DB_HOST}
+      NODEBB_DB_PORT: ${DB_PORT}
+      NODEBB_DB_NAME: ${DB_NAME}
+      NODEBB_DB_USER: ${DB_USER}
+      NODEBB_DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./files/setup.js:/setup.js:ro
+      - config:/opt/config
+      - uploads:/usr/src/app/public/uploads
+      # Its own copy, since an interrupted update of the forum's packages would break it too.
+      - setup-packages:/usr/src/app/node_modules
+      - build:/usr/src/app/build
+    restart: "no"
+
+volumes:
+  config:
+  uploads:
+  packages:
+  setup-packages:
+  build:

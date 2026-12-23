@@ -1,0 +1,89 @@
+x-environment: &environment
+  APP_KEY: base64:${APP_KEY}
+  JWT_SECRET: ${JWT_SECRET}
+  APP_URL: ${URL}
+  APP_FRONTEND_URL: ${URL}
+  APP_CDN_URL: ${URL}/storage
+  APP_DISABLE_REGISTRATION: ${APP_DISABLE_REGISTRATION}
+  # Orders and page views are limited per address, and the default believes any address a visitor claims to have.
+  # The website calls the API over ::1. Without it, all visitors share one limit, and a busy page shows an error.
+  APP_TRUSTED_PROXIES: 127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: info
+  DB_CONNECTION: pgsql
+  DB_HOST: ${DB_HOST}
+  DB_PORT: ${DB_PORT}
+  DB_DATABASE: ${DB_NAME}
+  DB_USERNAME: ${DB_USER}
+  DB_PASSWORD: ${DB_PASSWORD}
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_PASSWORD: ${REDIS_PASSWORD}
+  QUEUE_CONNECTION: redis
+  WEBHOOK_QUEUE_NAME: webhook-queue
+  FILESYSTEM_PUBLIC_DISK: public
+  FILESYSTEM_PRIVATE_DISK: local
+
+services:
+  # Runs the website, the API, the queue and the scheduled tasks.
+  hi-events:
+    image: daveearley/hi.events-all-in-one:v2.2.0
+    # The website wants the key under a name of its own, and doesn't start if that is missing.
+    command: ["sh", "-c", "export VITE_STRIPE_PUBLISHABLE_KEY=\"$$STRIPE_PUBLIC_KEY\" && exec /startup.sh"]
+    environment:
+      <<: *environment
+      VITE_FRONTEND_URL: ${URL}
+      VITE_API_URL_CLIENT: ${URL}/api
+      VITE_API_URL_SERVER: http://localhost:80/api
+      VITE_TOS_URL:
+      VITE_PRIVACY_URL:
+      STRIPE_PUBLIC_KEY:
+      STRIPE_SECRET_KEY:
+      STRIPE_WEBHOOK_SECRET:
+      MAIL_MAILER: ${MAIL_MAILER}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS}
+      MAIL_HOST:
+      MAIL_PORT: ${MAIL_PORT}
+      MAIL_USERNAME:
+      MAIL_PASSWORD:
+    volumes:
+      - storage:/app/backend/storage/app
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # The API, then the website, which starts last.
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1/api/up && curl -fsS -o /dev/null http://127.0.0.1/widget.js"]
+      start_period: 3m
+
+  setup:
+    image: daveearley/hi.events-all-in-one:v2.2.0
+    command: ["php", "/setup.php"]
+    environment:
+      <<: *environment
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - ./files/setup.php:/setup.php:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: "no"
+
+  redis:
+    image: redis:8.12.2-alpine
+    command: ["sh", "-c", "exec docker-entrypoint.sh redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      start_period: 30s
+
+volumes:
+  storage:
+  redis-data:

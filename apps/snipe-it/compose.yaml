@@ -1,0 +1,60 @@
+x-environment: &environment
+  APP_URL: ${URL}
+  APP_KEY: base64:${APP_KEY}
+  APP_TIMEZONE: ${APP_TIMEZONE}
+  # Login attempts are limited per address, so read the visitor's from the proxy.
+  APP_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7
+  APP_TRUSTED_HEADERS: HEADER_X_FORWARDED_FOR,HEADER_X_FORWARDED_PROTO
+  SECURE_COOKIES: "true"
+  LOG_CHANNEL: stderr
+  # In megabytes. PHP's own limit is 2, less than most photos.
+  PHP_UPLOAD_LIMIT: "100"
+  DB_CONNECTION: mariadb
+  DB_HOST: ${DB_HOST}
+  DB_PORT: ${DB_PORT}
+  DB_DATABASE: ${DB_NAME}
+  DB_USERNAME: ${DB_USER}
+  DB_PASSWORD: ${DB_PASSWORD}
+  MAIL_MAILER: ${MAIL_MAILER}
+  # Needed with email off too: without a sender, resetting a password shows an error page.
+  MAIL_FROM_ADDR: ${MAIL_FROM_ADDR}
+  MAIL_FROM_NAME: Snipe-IT
+  MAIL_REPLYTO_ADDR: ${MAIL_FROM_ADDR}
+  MAIL_REPLYTO_NAME: Snipe-IT
+  MAIL_HOST:
+  MAIL_PORT: ${MAIL_PORT}
+  MAIL_USERNAME:
+  MAIL_PASSWORD:
+
+services:
+  # Runs the website, and the scheduled tasks every minute.
+  snipe-it:
+    image: snipe/snipe-it:v8.8.7
+    # Errors would otherwise go to a file inside the container.
+    command: ["sh", "-c", "ln -sf /dev/stderr /var/log/apache2/error.log && exec /startup.sh"]
+    environment: *environment
+    volumes:
+      - data:/var/lib/snipeit
+      - backups:/var/lib/snipeit/dumps
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/health"]
+      start_period: 3m
+
+  setup:
+    image: snipe/snipe-it:v8.8.7
+    command: ["php", "/setup.php"]
+    environment:
+      <<: *environment
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - data:/var/lib/snipeit
+      - ./files/setup.php:/setup.php:ro
+    restart: "no"
+
+volumes:
+  data:
+  backups:

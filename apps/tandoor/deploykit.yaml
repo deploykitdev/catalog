@@ -1,0 +1,84 @@
+manifest: 1
+
+name: Tandoor Recipes
+tagline: Your recipes, meal plans and shopping lists in one place.
+category: home
+version: 2.7.12 # renovate: image=vabene1111/recipes
+license: AGPL-3.0-only AND LicenseRef-Commons-Clause
+links:
+  website: https://tandoor.dev
+  docs: https://docs.tandoor.dev
+  source: https://github.com/TandoorRecipes/recipes
+
+recommended_memory: 1GB
+
+domains:
+  web:
+    service: tandoor
+    port: 80
+
+needs:
+  db:
+    postgres: 16
+    about: Accounts, recipes, meal plans and shopping lists
+
+variables:
+  HOST:
+    from: domains.web.host
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  SECRET_KEY:
+    generate: hex
+    bytes: 32
+  ADMIN_PASSWORD:
+    generate: password
+  DEFAULT_FROM_EMAIL:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  EMAIL_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  EMAIL_PORT:
+    ask: { label: SMTP port, hint: Usually 587. Tandoor uses 25 if this is empty., type: number, group: Email, optional: true }
+  EMAIL_USE_TLS:
+    ask:
+      label: STARTTLS
+      hint: Off if this is empty. Turn it on for port 587.
+      group: Email
+      optional: true
+      options:
+        "1": "On"
+        "0": "Off"
+  EMAIL_USE_SSL:
+    ask:
+      label: TLS
+      hint: Off if this is empty. Turn it on for port 465, and leave STARTTLS off.
+      group: Email
+      optional: true
+      options:
+        "1": "On"
+        "0": "Off"
+  EMAIL_HOST_USER:
+    ask: { label: SMTP user, group: Email, optional: true }
+  EMAIL_HOST_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  tandoor:
+    about: The website and the API
+  setup:
+    about: Prepares the database and makes the admin's account
+
+next:
+  - title: Log in
+    text: The username is admin, and this is the password. Change it under Account in the settings.
+    open: web
+    show: [ADMIN_PASSWORD]
+  - title: Invite your household
+    text: Make an invitation link under Space Settings, and choose the household Home to share meal plans and shopping lists. Whoever uses it should set a password right away, under Account in the settings.
