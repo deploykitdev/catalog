@@ -1,0 +1,26 @@
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.14.3
+    environment:
+      WEBUI_URL: ${URL}
+      CORS_ALLOW_ORIGIN: ${URL}
+      WEBUI_SECRET_KEY: ${SECRET_KEY}
+      OPENAI_API_BASE_URL:
+      OPENAI_API_KEY:
+      OLLAMA_BASE_URL:
+      # The image has the embedding model. This would download 800 MB more of it on the first start
+      EMBEDDING_MODEL_AUTO_UPDATE: "false"
+      # Ollama installed from inside the app keeps its models outside the volume
+      ENABLE_RUNTIMES: "false"
+      # What the docs advise for SQLite on 2 GB of memory or less
+      DATABASE_POOL_SIZE: "8"
+      DATABASE_SQLITE_PRAGMA_CACHE_SIZE: "-2000"
+      DATABASE_SQLITE_PRAGMA_MMAP_SIZE: "0"
+    volumes:
+      - data:/app/backend/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      start_period: 5m
+
+volumes:
+  data:

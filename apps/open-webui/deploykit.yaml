@@ -1,0 +1,57 @@
+manifest: 1
+
+name: Open WebUI
+tagline: A private chat interface for the AI models you connect.
+category: ai
+version: 0.14.3 # renovate: image=ghcr.io/open-webui/open-webui
+license: LicenseRef-Open-WebUI
+links:
+  website: https://openwebui.com
+  docs: https://docs.openwebui.com
+  source: https://github.com/open-webui/open-webui
+
+recommended_memory: 2GB
+
+domains:
+  web:
+    service: open-webui
+    port: 8080
+
+variables:
+  URL:
+    from: domains.web.url
+  SECRET_KEY:
+    generate: hex
+    bytes: 32
+  OPENAI_API_BASE_URL:
+    ask:
+      label: OpenAI-compatible API address
+      hint: Such as https://api.example.com/v1. If this is empty, the key is for OpenAI itself.
+      group: Models
+      optional: true
+      once: true
+  OPENAI_API_KEY:
+    ask:
+      label: API key
+      group: Models
+      type: password
+      optional: true
+      once: true
+  OLLAMA_BASE_URL:
+    ask:
+      label: Ollama address
+      hint: Such as http://ollama.example.com:11434, if you run Ollama.
+      group: Models
+      optional: true
+      once: true
+
+services:
+  open-webui:
+    about: The website, your chats and the search in your documents
+
+next:
+  - title: Create your account
+    text: Whoever signs up first is the admin. Sign-up closes after that.
+    open: web
+  - title: Connect a model
+    text: If you didn't during the install, add one in the admin settings, under Connections. You can't chat without it.
