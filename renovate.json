@@ -39,6 +39,11 @@
       "matchPackageNames": ["nextcloud"],
       "matchUpdateTypes": ["major"],
       "enabled": false
+    },
+    {
+      "description": "Jitsi numbers its images stable-11653, which isn't a version Renovate knows",
+      "matchPackageNames": ["ghcr.io/jitsi/**"],
+      "versioning": "regex:^stable-(?<minor>\\d+)(?:-(?<patch>\\d+))?$"
     }
   ]
 }
