@@ -1,6 +1,13 @@
 x-environment: &environment
   DATABASE_URL: ${DATABASE_URL}
   DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY}
+  # Only setup reads these. The app has them too so that it restarts when one changes.
+  SMTP_HOST:
+  SMTP_PORT:
+  SMTP_ENCRYPTION:
+  SMTP_USER:
+  SMTP_PASSWORD:
+  SMTP_FROM:
 
 services:
   hoppscotch:
@@ -20,16 +27,21 @@ services:
     volumes:
       - ./files/start.sh:/start.sh:ro
     depends_on:
-      migrate:
+      setup:
         condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/backend/ping"]
       start_period: 2m
 
-  migrate:
+  setup:
     image: hoppscotch/hoppscotch:2026.11.1
-    command: ["pnpm", "exec", "prisma", "migrate", "deploy"]
+    command: ["sh", "-c", "pnpm exec prisma migrate deploy && exec node /setup.js"]
     environment:
       <<: *environment
+      VITE_BASE_URL: ${URL}
+      VITE_BACKEND_API_URL: ${URL}/backend/v1
       CHECKPOINT_DISABLE: "1"
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+    volumes:
+      - ./files/setup.js:/setup.js:ro
     restart: "no"

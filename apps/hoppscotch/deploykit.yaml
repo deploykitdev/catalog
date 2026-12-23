@@ -24,12 +24,36 @@ variables:
   # Exactly 32 characters.
   DATA_ENCRYPTION_KEY: { generate: base64, bytes: 24 }
   SIGNING_SECRET: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Your email address
+      hint: You sign in with a link sent to it, and you are the admin.
+      type: email
+  SMTP_HOST:
+    ask: { label: SMTP server, hint: Nobody can sign in until Hoppscotch can send email., group: Email, optional: true }
+  SMTP_PORT:
+    ask: { label: SMTP port, type: number, group: Email, default: "587" }
+  SMTP_ENCRYPTION:
+    ask:
+      label: SMTP encryption
+      group: Email
+      options:
+        starttls: STARTTLS, usually port 587
+        tls: TLS, usually port 465
+        none: None
+      default: starttls
+  SMTP_USER:
+    ask: { label: SMTP user, group: Email, optional: true }
+  SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+  SMTP_FROM:
+    ask: { label: Sender, hint: Needed with an SMTP server., type: email, group: Email, optional: true }
 
 services:
   hoppscotch: { about: "The app, its admin page and its API" }
-  migrate: { about: Prepares the database }
+  setup: { about: "Prepares the database, and saves your email address and mail server" }
 
 next:
-  - { title: Choose how people sign in, text: "Open /admin on Hoppscotch's domain right away, since whoever gets there first can do this. Enter a mail server, or an app you registered with GitHub, Google or Microsoft. Check it well: once somebody has tried to sign in, only an admin can change it.", open: web }
-  - { title: Become the admin, text: "Sign in on /admin before anybody signs in anywhere else. The admin is whoever does that while theirs is the only account." }
-  - { title: Decide what to share with Hoppscotch's makers, text: "After you sign in, two switches are on: usage reports and a newsletter. Turn off what you don't want." }
+  - { title: Sign in, text: "Choose email and enter the address you gave. Hoppscotch sends you a link. If it never arrives, correct the email settings and deploy again.", open: web }
+  - { title: Open the admin page, text: "It is at /admin on the same domain. It asks what to share with Hoppscotch's makers: usage reports and a newsletter are both on. Turn off what you don't want." }
+  - { title: Invite your team, text: "Make a workspace and invite people by email. They get a link to sign in." }
