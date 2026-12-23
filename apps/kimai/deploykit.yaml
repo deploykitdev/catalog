@@ -1,0 +1,71 @@
+manifest: 1
+
+name: Kimai
+tagline: Track time on projects and turn it into invoices.
+category: business
+version: 2.77.0 # renovate: image=kimai/kimai2
+license: AGPL-3.0
+links:
+  website: https://www.kimai.org
+  docs: https://www.kimai.org/documentation/
+  source: https://github.com/kimai/kimai
+
+recommended_memory: 1GB
+
+domains:
+  web:
+    service: kimai
+    port: 8001
+
+needs:
+  db:
+    mysql: 8.4
+    about: Accounts, customers, projects and tracked time
+
+variables:
+  URL:
+    from: domains.web.url
+  HOST:
+    from: domains.web.host
+  DB_HOST:
+    from: needs.db.host
+  DB_PORT:
+    from: needs.db.port
+  DB_NAME:
+    from: needs.db.name
+  DB_USER:
+    from: needs.db.user
+  DB_PASSWORD:
+    from: needs.db.password
+  APP_SECRET:
+    generate: hex
+    bytes: 32
+  ADMIN_PASSWORD:
+    generate: password
+  ADMIN_EMAIL:
+    ask:
+      label: Your email address
+      hint: For the admin's account, which is made for you.
+      type: email
+      once: true
+  MAILER_URL:
+    ask:
+      label: SMTP address
+      hint: "Such as smtp://user:password@smtp.example.com:587. Write special characters in the user or password as in a URL, so @ is %40."
+      type: password
+      group: Email
+      optional: true
+  MAILER_FROM:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+
+services:
+  kimai:
+    about: The website and the API
+
+next:
+  - title: Log in
+    text: Use the name admin and this password, then choose one of your own in your profile.
+    open: web
+    show: [ADMIN_PASSWORD]
+  - title: Add your team
+    text: Nobody can register, so create their accounts under Users.
