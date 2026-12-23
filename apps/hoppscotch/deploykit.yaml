@@ -54,6 +54,6 @@ services:
   setup: { about: "Prepares the database, and saves your email address and mail server" }
 
 next:
-  - { title: Sign in, text: "Choose email and enter the address you gave. Hoppscotch sends you a link. If it never arrives, correct the email settings and deploy again.", open: web }
+  - { title: Sign in, text: "This needs the SMTP server: if you left it empty, fill it in in deploykit and deploy first. Then choose email and enter the address you gave, and Hoppscotch sends you a link. If it never arrives, correct your address or the email settings there and deploy again.", open: web }
   - { title: Open the admin page, text: "It is at /admin on the same domain. It asks what to share with Hoppscotch's makers: usage reports and a newsletter are both on. Turn off what you don't want." }
   - { title: Invite your team, text: "Make a workspace and invite people by email. They get a link to sign in." }
