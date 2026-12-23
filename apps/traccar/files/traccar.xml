@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM 'http://java.sun.com/dtd/properties.dtd'>
+<properties>
+
+    <!-- The other settings are environment variables. This one is here because an empty variable
+         counts as not set, and Traccar would then send usage statistics to its makers every day. -->
+    <entry key='server.statistics' />
+
+</properties>
