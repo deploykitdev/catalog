@@ -1,0 +1,63 @@
+manifest: 1
+
+name: Twenty
+tagline: A CRM for contacts, deals and notes that you can shape to your team.
+category: business
+version: 2.74.0 # renovate: image=twentycrm/twenty
+license: AGPL-3.0
+links:
+  website: https://twenty.com
+  docs: https://docs.twenty.com
+  source: https://github.com/twentyhq/twenty
+
+recommended_memory: 4GB
+
+domains:
+  web:
+    service: server
+    port: 3000
+
+needs:
+  db:
+    postgres: 16
+    about: Accounts, companies, people and deals
+
+variables:
+  URL:
+    from: domains.web.url
+  DATABASE_URL:
+    from: needs.db.url
+  ENCRYPTION_KEY:
+    generate: base64
+    bytes: 32
+  APP_SECRET:
+    generate: base64
+    bytes: 32
+  EMAIL_DRIVER:
+    ask: { label: Send with, hint: "Without it, Twenty sends no email.", group: Email, optional: true, options: { SMTP: SMTP } }
+  EMAIL_FROM_ADDRESS:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  EMAIL_SMTP_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  EMAIL_SMTP_PORT:
+    ask: { label: SMTP port, hint: Twenty uses 587 if this is empty., type: number, group: Email, optional: true }
+  EMAIL_SMTP_USER:
+    ask: { label: SMTP user, group: Email, optional: true }
+  EMAIL_SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  server:
+    about: The website and the API, which also updates the database when it starts
+  worker:
+    about: Syncs email and calendars, runs workflows and does other work in the background
+  redis:
+    kind: redis
+    about: Jobs that wait for the worker, and a cache
+
+next:
+  - title: Create your account and workspace
+    text: Whoever signs up first is the admin, so do this right away. After that, people need an invitation.
+    open: web
+  - title: Bring in your contacts
+    text: Import a CSV file, or connect a mailbox in the settings.

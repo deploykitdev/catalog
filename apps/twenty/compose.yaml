@@ -1,0 +1,61 @@
+x-twenty: &twenty
+  SERVER_URL: ${URL}
+  PG_DATABASE_URL: ${DATABASE_URL}
+  REDIS_URL: redis://redis:6379
+  ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+  APP_SECRET: ${APP_SECRET}
+  STORAGE_TYPE: local
+  TELEMETRY_ENABLED: "false"
+  EMAIL_FROM_NAME: Twenty
+  EMAIL_FROM_ADDRESS:
+  EMAIL_DRIVER:
+  EMAIL_SMTP_HOST:
+  EMAIL_SMTP_PORT:
+  EMAIL_SMTP_USER:
+  EMAIL_SMTP_PASSWORD:
+
+services:
+  server:
+    image: twentycrm/twenty:v2.74.0
+    environment: *twenty
+    volumes:
+      - storage:/app/packages/twenty-server/.local-storage
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/healthz"]
+      start_period: 10m
+
+  worker:
+    image: twentycrm/twenty:v2.74.0
+    command: ["yarn", "worker:prod"]
+    environment:
+      <<: *twenty
+      # The server does both of these when it starts.
+      DISABLE_DB_MIGRATIONS: "true"
+      DISABLE_CRON_JOBS_REGISTRATION: "true"
+    volumes:
+      - storage:/app/packages/twenty-server/.local-storage
+    depends_on:
+      redis:
+        condition: service_healthy
+      server:
+        condition: service_healthy
+    healthcheck:
+      # The worker serves no page. It works while it has a connection to Redis, port 6379 (18EB).
+      test: ["CMD", "grep", "-q", ":18EB 01 ", "/proc/net/tcp"]
+      start_period: 3m
+
+  redis:
+    image: redis:8.12.2-alpine
+    command: ["redis-server", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      start_period: 30s
+
+volumes:
+  storage:
+  redis-data:
