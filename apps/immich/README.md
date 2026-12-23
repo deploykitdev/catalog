@@ -16,5 +16,5 @@ Immich keeps the photos and videos from your phone on your own server, and shows
 - Recognizing faces and things is off at first, since it takes a server with 6 GB of memory. Once on, it downloads about 2 GB of models. For photos that are there already, start Smart Search and Face Detection under Administration > Job Queues.
 - Immich doesn't limit how often somebody can try a password, so choose long ones.
 - Email is optional, and only tells people about new accounts and shared albums. Set it up under Administration > Settings. Nobody can reset a forgotten password by email: an admin has to do it.
-- "Not backed up" in the menu is about FUTO Backups, an online service of Immich's makers that will cost money from 2027. It doesn't know about backups you make another way.
+- "Not backed up" in the menu is about FUTO Backups, a separate online service of Immich's makers. It doesn't know about backups you make another way.
 - The map loads its tiles from Immich's makers. Immich doesn't ask them for new versions here.
