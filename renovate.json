@@ -54,6 +54,11 @@
       "description": "Chrome's tags end in a revision, such as 159.0.8154.112-r1",
       "matchPackageNames": ["ghcr.io/karakeep-app/karakeep-chrome"],
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-r(?<revision>\\d+)$"
+    },
+    {
+      "description": "PostGIS is upgraded by hand, since its data has to move with it",
+      "matchPackageNames": ["imresamu/postgis"],
+      "enabled": false
     }
   ]
 }
