@@ -1,0 +1,51 @@
+x-environment: &environment
+  LISTMONK_app__address: 0.0.0.0:9000
+  LISTMONK_db__host: ${DB_HOST}
+  LISTMONK_db__port: ${DB_PORT}
+  LISTMONK_db__database: ${DB_NAME}
+  LISTMONK_db__user: ${DB_USER}
+  LISTMONK_db__password: ${DB_PASSWORD}
+
+services:
+  listmonk:
+    image: listmonk/listmonk:v6.2.0
+    environment: *environment
+    volumes:
+      - uploads:/listmonk/uploads
+    depends_on:
+      address:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/health"]
+      start_period: 1m
+
+  # Only fills an empty database, then runs the migrations it hasn't had.
+  migrate:
+    image: listmonk/listmonk:v6.2.0
+    command: ["sh", "-c", "./listmonk --install --idempotent --yes && ./listmonk --upgrade --yes"]
+    environment:
+      <<: *environment
+      LISTMONK_ADMIN_USER: admin
+      LISTMONK_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    restart: "no"
+
+  # listmonk reads the address for its links from the database only.
+  address:
+    image: postgres:18.7-alpine
+    command: ["psql", "-v", "ON_ERROR_STOP=1", "-f", "/address.sql"]
+    environment:
+      URL: ${URL}
+      PGHOST: ${DB_HOST}
+      PGPORT: ${DB_PORT}
+      PGDATABASE: ${DB_NAME}
+      PGUSER: ${DB_USER}
+      PGPASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./files/address.sql:/address.sql:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+volumes:
+  uploads:
