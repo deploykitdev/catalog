@@ -93,11 +93,13 @@ deploykit's command line tool, `deployctl`, tests an app on your own computer. I
 curl -fsSL https://raw.githubusercontent.com/deploykitdev/deploykit/main/cmd/deployctl/install.sh | sh
 ```
 
-It has two commands, and the second needs Docker:
+These commands are for the catalog, and all but the first need Docker:
 
 ```sh
 deployctl catalog check my-app    # lists everything that doesn't fit the format
 deployctl catalog run my-app      # starts it with Docker, and deletes it when you stop
+deployctl catalog logs my-app     # follows the logs of the one you started
+deployctl catalog stop my-app     # deletes one that was left behind, and its data
 ```
 
-Your pull request runs them too: it checks every app, and starts each one you changed. It doesn't log in, so that part is still yours to test.
+Your pull request runs the first two: it checks every app, and starts each one you changed. It doesn't log in, so that part is still yours to test.
