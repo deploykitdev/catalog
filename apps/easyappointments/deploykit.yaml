@@ -1,0 +1,73 @@
+manifest: 1
+
+name: Easy!Appointments
+tagline: A booking page where customers schedule appointments with you.
+category: business
+version: 1.6.1 # renovate: image=alextselegidis/easyappointments
+license: GPL-3.0
+links:
+  website: https://easyappointments.org
+  docs: https://easyappointments.org/docs.html
+  source: https://github.com/alextselegidis/easyappointments
+
+recommended_memory: 1GB
+
+domains:
+  web: { service: app, port: 80 }
+
+needs:
+  db: { mysql: 8.4, about: "Appointments, customers, providers and settings" }
+
+variables:
+  BASE_URL: { from: domains.web.url }
+  DB_HOST: { from: needs.db.host }
+  DB_PORT: { from: needs.db.port }
+  DB_NAME: { from: needs.db.name }
+  DB_USERNAME: { from: needs.db.user }
+  DB_PASSWORD: { from: needs.db.password }
+
+  MAIL_PROTOCOL:
+    ask:
+      label: Send email
+      hint: Turn this on to email booking confirmations and reminders over SMTP, and fill in the rest of this group.
+      group: Email
+      optional: true
+      options: { smtp: "On" }
+  MAIL_FROM_ADDRESS:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  MAIL_FROM_NAME:
+    ask: { label: Sender name, group: Email, optional: true }
+  MAIL_SMTP_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  MAIL_SMTP_PORT:
+    ask: { label: SMTP port, hint: "Easy!Appointments uses 587 if this is empty.", type: number, group: Email, optional: true }
+  MAIL_SMTP_CRYPTO:
+    ask:
+      label: Encryption
+      group: Email
+      optional: true
+      options: { tls: "STARTTLS, usually port 587", ssl: "TLS, usually port 465" }
+  MAIL_SMTP_AUTH:
+    ask:
+      label: SMTP login
+      hint: Choose Yes when your mail server needs a user name and password.
+      group: Email
+      optional: true
+      options: { "1": "Yes" }
+  MAIL_SMTP_USER:
+    ask: { label: SMTP user, group: Email, optional: true }
+  MAIL_SMTP_PASS:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  app: { about: "The booking page, the calendar and the backend" }
+  migrate: { about: Applies database migrations when the app is updated }
+
+next:
+  - title: Create your account
+    text: Open the setup page, fill in your admin account and company details, and install. Whoever opens it first becomes the administrator, so do this right away.
+    open: web
+  - title: Set up your business
+    text: In the backend, set your working hours under Settings, then add your Services and your Providers. Providers can set their own hours and the services they offer.
+  - title: Share your booking page
+    text: Add a link to the address above on your website so customers can book. There is no public sign-up; you create any further accounts in the backend.
