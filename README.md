@@ -48,6 +48,7 @@ Each app is a small folder that says what it is, how it runs, and what deploykit
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/karakeep/logo.dark.svg"><img src="apps/karakeep/logo.svg" width="28" height="28" alt=""></picture> | [**Karakeep**](apps/karakeep) | Save links, notes and images, and find them again by what's in them | 2 GB | None to set up |
 | <img src="apps/kimai/logo.svg" width="28" height="28" alt=""> | [**Kimai**](apps/kimai) | Track time on projects and turn it into invoices | 1 GB | MySQL |
 | <img src="apps/kutt/logo.svg" width="28" height="28" alt=""> | [**Kutt**](apps/kutt) | Short links on your own domain, with visit statistics | 512 MB | None to set up |
+| <img src="apps/listmonk/logo.svg" width="28" height="28" alt=""> | [**listmonk**](apps/listmonk) | Newsletters and email campaigns to your own mailing lists | 512 MB | Postgres |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="apps/memos/logo.dark.svg"><img src="apps/memos/logo.svg" width="28" height="28" alt=""></picture> | [**Memos**](apps/memos) | Quick private notes in a timeline, with tags, checklists and images | 512 MB | None to set up |
 | <img src="apps/metabase/logo.svg" width="28" height="28" alt=""> | [**Metabase**](apps/metabase) | Charts and dashboards from the databases you already have | 3 GB | Postgres |
 | <img src="apps/n8n/logo.svg" width="28" height="28" alt=""> | [**n8n**](apps/n8n) | Workflow automation you can code or click | 2 GB | Postgres |
