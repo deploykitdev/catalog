@@ -1,0 +1,41 @@
+x-user: &user
+  # ConvertX runs as root unless it is given a user.
+  PUID: "1000"
+  PGID: "1000"
+
+services:
+  convertx:
+    image: ghcr.io/c4illin/convertx:v0.20.0
+    # A crafted file can read this environment, so no secret is in it. Without JWT_SECRET,
+    # ConvertX makes one at each start and keeps it in memory. Everyone then logs in again.
+    environment:
+      <<: *user
+      # Only marks the cookies as HTTPS only. The proxy may still use HTTP.
+      HTTP_ALLOWED: "false"
+      ACCOUNT_REGISTRATION: ${ACCOUNT_REGISTRATION}
+      ALLOW_UNAUTHENTICATED: "false"
+      AUTO_DELETE_EVERY_N_HOURS: ${AUTO_DELETE_EVERY_N_HOURS}
+      MAX_CONVERT_PROCESS: ${MAX_CONVERT_PROCESS}
+    volumes:
+      - data:/app/data
+    depends_on:
+      owner:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/healthcheck"]
+      start_period: 1m
+
+  owner:
+    image: ghcr.io/c4illin/convertx:v0.20.0
+    command: ["python3", "/create-owner.py"]
+    environment:
+      <<: *user
+      OWNER_EMAIL: ${OWNER_EMAIL}
+      OWNER_PASSWORD: ${OWNER_PASSWORD}
+    volumes:
+      - data:/app/data
+      - ./files/create-owner.py:/create-owner.py:ro
+    restart: "no"
+
+volumes:
+  data:

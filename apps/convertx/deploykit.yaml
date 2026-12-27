@@ -1,0 +1,62 @@
+manifest: 1
+
+name: ConvertX
+tagline: Convert files between formats in your browser.
+category: productivity
+version: 0.20.0 # renovate: image=ghcr.io/c4illin/convertx
+license: AGPL-3.0-only
+links:
+  website: https://github.com/C4illin/ConvertX
+  docs: https://github.com/C4illin/ConvertX#readme
+  source: https://github.com/C4illin/ConvertX
+
+recommended_memory: 4GB
+
+domains:
+  web:
+    service: convertx
+    port: 3000
+
+variables:
+  OWNER_PASSWORD:
+    generate: password
+  OWNER_EMAIL:
+    ask:
+      label: Your email address
+      hint: You log in with it. ConvertX never sends email.
+      type: email
+      once: true
+  ACCOUNT_REGISTRATION:
+    ask:
+      label: Who can register
+      hint: Your own account is made for you. Choose anyone only while somebody you trust registers.
+      options:
+        "false": Nobody
+        "true": Anyone
+      default: "false"
+  AUTO_DELETE_EVERY_N_HOURS:
+    ask:
+      label: Hours to keep files
+      hint: Older files are deleted when ConvertX starts and once in every such period. 0 keeps them.
+      type: number
+      default: "24"
+  MAX_CONVERT_PROCESS:
+    ask:
+      label: Files converted at once
+      hint: For each batch that somebody starts. 0 means no limit.
+      type: number
+      default: "3"
+
+services:
+  convertx:
+    about: The website and all the file converters
+  owner:
+    about: Makes your account on the first start
+
+next:
+  - title: Log in
+    text: Use the email address you gave and this password. You can change both under Account.
+    open: web
+    show: [OWNER_PASSWORD]
+  - title: Add only people you trust
+    text: Anyone with an account can get at everybody's files. To add somebody, change "Who can register" to anyone in the app's settings, let them register, and change it back.
