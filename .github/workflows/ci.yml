@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
-  DEPLOYCTL_VERSION: v0.1.0 # renovate: repo=deploykitdev/deploykit
+  DEPLOYCTL_VERSION: v0.2.0 # renovate: repo=deploykitdev/deploykit
 
 jobs:
   check:
