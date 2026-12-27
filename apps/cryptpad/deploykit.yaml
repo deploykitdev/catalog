@@ -1,0 +1,66 @@
+manifest: 1
+
+name: CryptPad
+tagline: Documents, forms and boards to edit together, encrypted from end to end.
+category: productivity
+version: 2026.10.2 # renovate: image=cryptpad/cryptpad
+license: AGPL-3.0-or-later
+links:
+  website: https://cryptpad.org
+  docs: https://docs.cryptpad.org
+  source: https://github.com/cryptpad/cryptpad
+
+recommended_memory: 2GB
+
+domains:
+  web:
+    service: cryptpad
+    port: 3000
+  sandbox:
+    service: cryptpad
+    port: 3000
+
+variables:
+  URL:
+    from: domains.web.url
+  SANDBOX_URL:
+    from: domains.sandbox.url
+  INSTALL_TOKEN:
+    generate: hex
+    bytes: 32
+  LOGIN_SALT:
+    generate: hex
+    bytes: 32
+  CPAD_INSTALL_OFFICE:
+    ask:
+      label: Editors for Word, Excel and PowerPoint files
+      hint: "A separate download of 625 MB, made at the first start. They are Euro-Office, based on ONLYOFFICE, both under the AGPL-3.0 license: https://github.com/Euro-Office/web-apps/blob/main/LICENSE"
+      optional: true
+      options:
+        "yes": Install them, I accept the license
+  GUESTS_CREATE:
+    ask:
+      label: Who can create documents
+      hint: Anyone can open a document by its link, whatever you choose here.
+      options:
+        "no": People with an account
+        "yes": Anyone who opens the site
+      default: "no"
+
+services:
+  cryptpad:
+    about: The website, and the server that stores the encrypted documents
+  prepare:
+    about: Sets up the folders and your setup token before the first start
+
+volumes:
+  office:
+    backup: false
+
+next:
+  - title: Create the admin account
+    text: Add /install/ to the address and fill in this token, a username and a password. Nobody can reset that password for you, so keep it safe.
+    open: web
+    show: [INSTALL_TOKEN]
+  - title: Close registration
+    text: On the last page of the setup, turn on "Close registration". You can then add people with invitation links from the administration page.
