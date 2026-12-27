@@ -11,7 +11,7 @@ A definition is **proven** when someone could install it, log in and keep their 
 
 ## Get deployctl
 
-`deployctl` validates definitions. If it isn't installed, get the latest release; `DEPLOYCTL_DIR` picks a folder other than `/usr/local/bin`:
+`deployctl` validates definitions. If it isn't installed, or `deployctl version` is older than `DEPLOYCTL_VERSION` in [ci.yml](../../../.github/workflows/ci.yml), get the latest release; `DEPLOYCTL_DIR` picks a folder other than `/usr/local/bin`:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/deploykitdev/deploykit/main/cmd/deployctl/install.sh | sh
@@ -45,18 +45,20 @@ Start from the closest app in `apps/`. What the format doesn't tell you:
 - **Words.** `about`, `next` and `README.md` are read by someone deciding whether to install the app. Use plain sentences, and claim only what this definition really does.
 - **Catalog table.** Add the app's row to the table in the [catalog's README](../../../README.md#apps), in alphabetical order. Correct its memory if step 3 changes `recommended_memory`.
 
-Done when `deployctl catalog check <slug>` prints `ok`.
+Done when `deployctl catalog check <slug>` prints `✓ <slug>`.
 
 ### 3. Prove it
 
+`run` names each container `<service>-<app id>-<hash>`. The app ID starts with `app_` and stays the same for a slug, so read it from `docker ps` once. Put it in every filter below: the label alone also matches apps that a deploykit on this computer runs.
+
 1. **It starts from nothing.** `deployctl catalog run <slug> --test` exits with 0. It answers a question with `--set NAME=value`.
 2. **Someone can log in.** Start it without `--test`, in the background, with its output in a file; the address and any generated password are printed there once it runs. Follow the entry's own `next` steps, through the app's pages or its API: make the first account, log in, and create one thing.
-3. **Its data is in volumes.** With it still running, list what each service wrote outside them: `docker diff deployctl-<slug>-<service>-1`. Caches, logs, PID files and temporary files are fine there. Anything a person would miss belongs in a volume.
-4. **It survives a deploy.** Recreate its containers, as a deploy does: `docker compose -p deployctl-<slug> -f <file> up -d --force-recreate`, with the file that `docker compose ls` shows for it. Once it is healthy, log in again and find what you created. This also runs each `restart: "no"` service a second time.
-5. **It is quiet.** Read `docker compose -p deployctl-<slug> logs` for errors, warnings about missing settings, and default secrets. The services named `deploykit-…` are the databases deploykit makes, and their start-up warnings are normal.
+3. **Its data is in volumes.** With it still running, list what each service wrote outside them: `docker diff <container>`. Caches, logs, PID files and temporary files are fine there. Anything a person would miss belongs in a volume.
+4. **It survives a deploy.** Run each `restart: "no"` service a second time, as a deploy does: `docker start -a <container>` has to exit with 0. Then remove the containers that are up: `docker rm -f $(docker ps -q --filter label=deploykit.dev/app=<app id>)`. `run` makes them again on the same volumes. Once they are healthy, log in again and find what you created.
+5. **It is quiet.** Read `docker logs <container>` of every service for errors, warnings about missing settings, and default secrets. The services named `deploykit-…` are the databases deploykit makes, and their start-up warnings are normal.
 6. **Its memory is honest.** `docker stats --no-stream` while you use it, added up over its services. `recommended_memory` leaves room above that, and follows the project's own minimum when that is higher.
 
-Stop it with `kill <pid>`, which also deletes its data. Fix what you find and start again from 1, since a fix can break a first start.
+Stop it with `deployctl catalog stop <slug>`, which also deletes its data. Fix what you find and start again from 1, since a fix can break a first start.
 
 Done when all six hold in one run of the definition as it now stands.
 
@@ -75,7 +77,7 @@ Say what you did for each of the six, with what you saw. Name what stayed untest
 
 ## When it fails
 
-`check` names the key to fix. `run` prints the last logs of the service that broke; for the rest, start it with a long `--timeout` and read `docker compose -p deployctl-<slug> logs <service>` while it tries.
+`check` names the key to fix. `run` prints the last logs of the service that broke; for the rest, start it with a long `--timeout` and read `docker logs <container>` while it tries. `deployctl catalog logs <slug>` shows only the last 100 lines and then follows, so it doesn't end by itself.
 
 | You see | Usually |
 |---|---|
