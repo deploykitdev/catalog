@@ -1,0 +1,33 @@
+services:
+  nocodb:
+    image: nocodb/nocodb:2026.12.0
+    environment:
+      NC_SITE_URL: ${URL}
+      DATABASE_URL: ${DATABASE_URL}
+      NC_AUTH_JWT_SECRET: ${JWT_SECRET}
+      NC_CONNECTION_ENCRYPT_KEY: ${CONNECTION_ENCRYPT_KEY}
+      # The first person can still register, and becomes the admin.
+      NC_INVITE_ONLY_SIGNUP: "true"
+      # Links to attachments expire, instead of working for anybody forever.
+      NC_ATTACHMENT_ACCESS_CONTROL_ENABLED: "true"
+      # Reports about shared pages are limited per address, so read the visitor's from the proxy.
+      NC_TRUST_PROXY: "1"
+      NC_DISABLE_TELE: "true"
+      NC_DISABLE_ERR_REPORTS: "true"
+      NC_DISABLE_SUPPORT_CHAT: "true"
+      NC_DISABLE_PRODUCT_FEED: "true"
+      NC_SMTP_FROM:
+      NC_SMTP_HOST:
+      NC_SMTP_PORT:
+      NC_SMTP_SECURE:
+      NC_SMTP_USERNAME:
+      NC_SMTP_PASSWORD:
+      NC_SMTP_REJECT_UNAUTHORIZED: "true"
+    volumes:
+      - data:/usr/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/v1/health"]
+      start_period: 3m
+
+volumes:
+  data:
