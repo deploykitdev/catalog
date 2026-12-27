@@ -1,0 +1,79 @@
+manifest: 1
+
+name: HeyForm
+tagline: Forms and surveys that ask one question at a time.
+category: business
+version: 3.0.8 # renovate: image=heyform/community-edition
+license: AGPL-3.0
+links:
+  website: https://heyform.net
+  docs: https://docs.heyform.net/open-source/self-hosting
+  source: https://github.com/heyform/heyform
+
+recommended_memory: 1GB
+
+domains:
+  web:
+    service: heyform
+    port: 9157
+
+variables:
+  URL:
+    from: domains.web.url
+  APP_DISABLE_REGISTRATION:
+    ask:
+      label: Who can sign up
+      hint: You need this to make your own account. Change it once everyone has theirs.
+      options:
+        "false": Anyone
+        "true": Only people you invite by email
+      default: "false"
+  SESSION_KEY:
+    generate: base64
+    bytes: 32
+  FORM_ENCRYPTION_KEY:
+    generate: base64
+    bytes: 32
+  INTEGRATION_ENCRYPTION_KEY:
+    generate: base64
+    bytes: 32
+  MONGO_PASSWORD:
+    generate: password
+  REDIS_PASSWORD:
+    generate: password
+  SMTP_FROM:
+    ask: { label: Sender, type: email, group: Email, optional: true }
+  SMTP_HOST:
+    ask: { label: SMTP server, group: Email, optional: true }
+  SMTP_PORT:
+    ask: { label: SMTP port, type: number, group: Email, default: "587" }
+  SMTP_SECURE:
+    ask:
+      label: SMTP encryption
+      hint: HeyForm uses STARTTLS if this is empty.
+      group: Email
+      optional: true
+      options:
+        "false": STARTTLS, usually port 587
+        "true": TLS, usually port 465
+  SMTP_USER:
+    ask: { label: SMTP user, group: Email, optional: true }
+  SMTP_PASSWORD:
+    ask: { label: SMTP password, type: password, group: Email, optional: true }
+
+services:
+  heyform:
+    about: The dashboard, the API and the forms your visitors fill in
+  mongo:
+    kind: mongodb
+    about: Accounts, forms and answers
+  redis:
+    kind: redis
+    about: Logins, limits and work that waits to be done
+
+next:
+  - title: Create your account
+    text: Choose "create an account" on the login page.
+    open: web
+  - title: Close sign-up
+    text: Then change "Who can sign up" in the app's settings. Until you do, anyone can make an account and publish forms on your domain.
